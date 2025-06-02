@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Bot, AlertTriangle, ListChecks, CalendarX, RefreshCw } from 'lucide-react';
 import { autoAuditSafetyFile, AutoAuditSafetyFileInput, AutoAuditSafetyFileOutput } from '@/ai/flows/auto-audit-safety-file';
 import { useToast } from "@/hooks/use-toast";
+import { format } from 'date-fns';
 
 interface AiAuditSectionProps {
   safetyFileId: string;
@@ -28,13 +30,17 @@ export function AiAuditSection({ safetyFileId }: AiAuditSectionProps) {
         { name: "Risk Assessment Matrix", status: "approved", expiry_date: "2025-12-31" },
         // Missing "Employee Induction Records"
         { name: "Medical Certificates", status: "uploaded", expiry_date: "2023-01-15" }, // Expired
+        { name: "Equipment Inspection Log", status: "rejected", expiry_date: "2024-12-31"} // Error status
       ],
       project_requirements_version: "1.2"
     };
 
+    const currentDateFormatted = format(new Date(), 'yyyy-MM-dd');
+
     const input: AutoAuditSafetyFileInput = {
       fileData: JSON.stringify(mockFileData), // Simulate file data for AI
-      requiredDocuments: ["Site Safety Plan", "Risk Assessment Matrix", "Employee Induction Records", "Medical Certificates"],
+      requiredDocuments: ["Site Safety Plan", "Risk Assessment Matrix", "Employee Induction Records", "Medical Certificates", "Equipment Inspection Log"],
+      currentDate: currentDateFormatted,
     };
 
     try {
@@ -79,38 +85,42 @@ export function AiAuditSection({ safetyFileId }: AiAuditSectionProps) {
 
         {auditResult && (
           <div className="space-y-4 animate-in fade-in-50 duration-300">
-            {auditResult.missingDocuments.length > 0 && (
+            {auditResult.missingDocuments && auditResult.missingDocuments.length > 0 && (
               <div>
                 <h4 className="font-semibold flex items-center mb-1">
                   <ListChecks className="mr-2 h-4 w-4 text-yellow-500" /> Missing Documents:
                 </h4>
                 <ul className="list-disc list-inside text-sm text-muted-foreground">
-                  {auditResult.missingDocuments.map((doc, i) => <li key={i}>{doc}</li>)}
+                  {auditResult.missingDocuments.map((doc, i) => <li key={`missing-${i}`}>{doc}</li>)}
                 </ul>
               </div>
             )}
-            {auditResult.errors.length > 0 && (
+            {auditResult.errors && auditResult.errors.length > 0 && (
               <div>
                 <h4 className="font-semibold flex items-center mb-1">
-                  <AlertTriangle className="mr-2 h-4 w-4 text-red-500" /> Document Errors:
+                  <AlertTriangle className="mr-2 h-4 w-4 text-red-500" /> Document Issues:
                 </h4>
                 <ul className="list-disc list-inside text-sm text-muted-foreground">
-                  {auditResult.errors.map((err, i) => <li key={i}>{err}</li>)}
+                  {auditResult.errors.map((errDetail, i) => (
+                    <li key={`error-${i}`}>{errDetail.documentName}: {errDetail.errorDescription}</li>
+                  ))}
                 </ul>
               </div>
             )}
-            {auditResult.expiredDocuments.length > 0 && (
+            {auditResult.expiredDocuments && auditResult.expiredDocuments.length > 0 && (
               <div>
                 <h4 className="font-semibold flex items-center mb-1">
                   <CalendarX className="mr-2 h-4 w-4 text-destructive" /> Expired Documents:
                 </h4>
                 <ul className="list-disc list-inside text-sm text-muted-foreground">
-                  {auditResult.expiredDocuments.map((doc, i) => <li key={i}>{doc}</li>)}
+                  {auditResult.expiredDocuments.map((doc, i) => <li key={`expired-${i}`}>{doc}</li>)}
                 </ul>
               </div>
             )}
-            {auditResult.missingDocuments.length === 0 && auditResult.errors.length === 0 && auditResult.expiredDocuments.length === 0 && (
-                <p className="text-sm text-green-500 text-center py-2">AI Audit found no immediate issues.</p>
+            {(!auditResult.missingDocuments || auditResult.missingDocuments.length === 0) &&
+             (!auditResult.errors || auditResult.errors.length === 0) &&
+             (!auditResult.expiredDocuments || auditResult.expiredDocuments.length === 0) && (
+                <p className="text-sm text-green-500 text-center py-2">AI Audit found no immediate critical issues based on the defined checks.</p>
             )}
           </div>
         )}
