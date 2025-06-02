@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent, FileClock, ClipboardEdit } from 'lucide-react';
 import type { SafetyFile, UserRole, UploadedDocument, RequiredDocument } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
@@ -52,7 +52,29 @@ export default function SafetyFileDetailPage() {
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    setSafetyFile(mockSafetyFile); 
+    // Find the safety file from a larger mock list if you have one, or just use the single mock.
+    // For this example, we'll assume mockSafetyFile is the one we want if its ID matches.
+    // In a real app, this would be an API call: fetchSafetyFile(id).
+    if (id === mockSafetyFile.id) {
+        setSafetyFile(mockSafetyFile);
+    } else {
+        // Handle case where file isn't found, e.g., redirect or show error
+        // For demo, we'll just use the mock if ID is generic, otherwise null
+        if (id === 'sf002' || id === 'sf003' || id === 'sf004') { 
+          // Simulate loading other files with some status variations
+          const otherFileStatus = id === 'sf002' ? 'approved' : id === 'sf003' ? 'requires-action' : 'pending';
+           setSafetyFile({
+            ...mockSafetyFile, 
+            id: id, 
+            projectName: `Project for ${id}`, 
+            status: otherFileStatus,
+            // Adjust other fields as needed for different mock files
+            uploadedDocuments: id === 'sf002' ? mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})) : mockSafetyFile.uploadedDocuments,
+          });
+        } else {
+            setSafetyFile(mockSafetyFile); // Default to sf001 for any other ID for demo
+        }
+    }
   }, [id]);
 
   if (!userRole || !safetyFile) {
@@ -63,7 +85,6 @@ export default function SafetyFileDetailPage() {
     return safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === reqDocId);
   };
   
-  // Contractor Upload Progress: % of required documents that have at least one upload
   const uploadedRequiredDocsCount = safetyFile.requiredDocuments.filter(
     reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
   ).length;
@@ -71,7 +92,6 @@ export default function SafetyFileDetailPage() {
     ? Math.round((uploadedRequiredDocsCount / safetyFile.requiredDocuments.length) * 100)
     : 0;
 
-  // Auditor Review Progress: % of *uploaded* documents that are approved or rejected
   const reviewedUploadedDocsCount = safetyFile.uploadedDocuments.filter(
     doc => doc.status === 'approved' || doc.status === 'rejected'
   ).length;
@@ -79,8 +99,9 @@ export default function SafetyFileDetailPage() {
     ? Math.round((reviewedUploadedDocsCount / safetyFile.uploadedDocuments.length) * 100)
     : 0;
   
-  // Overall Approval Progress (Final Compliance): % of required documents that are approved
-  const approvedDocsCount = safetyFile.uploadedDocuments.filter(d => d.status === 'approved').length;
+  const approvedDocsCount = safetyFile.requiredDocuments.filter(
+    reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id && upDoc.status === 'approved')
+  ).length;
   const overallApprovalProgress = safetyFile.requiredDocuments.length > 0
     ? Math.round((approvedDocsCount / safetyFile.requiredDocuments.length) * 100)
     : 0;
@@ -98,7 +119,7 @@ export default function SafetyFileDetailPage() {
     };
     setSafetyFile(prev => prev ? ({
       ...prev,
-      uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc] // Replace if re-uploading for same reqDoc
+      uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc] 
     }) : null);
   };
 
@@ -110,6 +131,25 @@ export default function SafetyFileDetailPage() {
         doc.id === docId ? { ...doc, status: newStatus, rejectionReason: reason, reviewedAt: new Date().toISOString() } : doc
       )
     }) : null);
+  };
+
+  const getFileStatusBadgeVariant = (status: SafetyFile['status']) => {
+    switch (status) {
+      case 'approved': return 'default';
+      case 'requires-action': return 'destructive';
+      case 'pending': return 'outline';
+      default: return 'secondary'; // Covers 'in-review'
+    }
+  };
+
+  const FileStatusIcon = ({ status }: { status: SafetyFile['status'] }) => {
+    switch (status) {
+      case 'approved': return <CheckCircle2 className="mr-1.5 h-4 w-4 text-primary-foreground" />;
+      case 'in-review': return <ClipboardEdit className="mr-1.5 h-4 w-4 text-secondary-foreground" />;
+      case 'requires-action': return <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive-foreground" />;
+      case 'pending': return <FileClock className="mr-1.5 h-4 w-4 text-foreground" />;
+      default: return null;
+    }
   };
 
 
@@ -126,8 +166,9 @@ export default function SafetyFileDetailPage() {
             <CardHeader>
               <CardTitle>File Overview</CardTitle>
               <div className="flex justify-between items-center">
-                <Badge variant={safetyFile.status === 'approved' ? 'default' : safetyFile.status === 'requires-action' ? 'destructive' : 'secondary'} className="capitalize text-sm px-3 py-1">
-                  {safetyFile.status.replace('-', ' ')}
+                <Badge variant={getFileStatusBadgeVariant(safetyFile.status)} className="capitalize text-sm px-3 py-1 flex items-center">
+                  <FileStatusIcon status={safetyFile.status} />
+                  <span>{safetyFile.status.replace('-', ' ')}</span>
                 </Badge>
                 <span className="text-sm text-muted-foreground">Last Updated: {new Date(safetyFile.updatedAt).toLocaleDateString()}</span>
               </div>
@@ -251,6 +292,3 @@ export default function SafetyFileDetailPage() {
     </div>
   );
 }
-
-
-    

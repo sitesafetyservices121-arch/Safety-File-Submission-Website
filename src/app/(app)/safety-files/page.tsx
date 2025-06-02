@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Eye, PlusCircle, Filter, Search } from 'lucide-react';
+import { Eye, PlusCircle, Filter, Search, CheckCircle2, ClipboardEdit, AlertTriangle, FileClock } from 'lucide-react';
 import type { SafetyFile, UserRole } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
@@ -14,6 +15,7 @@ const mockSafetyFiles: SafetyFile[] = [
   { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.' },
   { id: 'sf002', projectId: 'P002', contractorId: 'C002', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Beta Tower Maintenance', contractorName: 'SafeFix Solutions' },
   { id: 'sf003', projectId: 'P003', contractorId: 'C001', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection', contractorName: 'BuildWell Ltd.' },
+  { id: 'sf004', projectId: 'P004', contractorId: 'C003', auditorId: 'A002', status: 'pending', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Delta Site Prep', contractorName: 'QuickStart Construction' },
 ].map(sf => ({
   ...sf,
   // @ts-ignore
@@ -35,11 +37,21 @@ export default function SafetyFilesPage() {
 
   const getStatusBadgeVariant = (status: SafetyFile['status']) => {
     switch (status) {
-      case 'approved': return 'default'; // Default is usually primary, which can be blue
+      case 'approved': return 'default'; 
       case 'in-review': return 'secondary';
       case 'requires-action': return 'destructive';
       case 'pending': return 'outline';
       default: return 'outline';
+    }
+  };
+
+  const FileStatusIcon = ({ status }: { status: SafetyFile['status'] }) => {
+    switch (status) {
+      case 'approved': return <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-primary-foreground" />;
+      case 'in-review': return <ClipboardEdit className="mr-1.5 h-3.5 w-3.5 text-secondary-foreground" />;
+      case 'requires-action': return <AlertTriangle className="mr-1.5 h-3.5 w-3.5 text-destructive-foreground" />;
+      case 'pending': return <FileClock className="mr-1.5 h-3.5 w-3.5 text-foreground" />; // text-foreground as badge is outline
+      default: return null;
     }
   };
   
@@ -102,8 +114,9 @@ export default function SafetyFilesPage() {
                   <TableCell className="font-medium">{file.projectName}</TableCell>
                   <TableCell>{file.contractorName}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusBadgeVariant(file.status)} className="capitalize">
-                      {file.status.replace('-', ' ')}
+                    <Badge variant={getStatusBadgeVariant(file.status)} className="capitalize flex items-center min-w-[130px] justify-center py-1">
+                      <FileStatusIcon status={file.status} />
+                      <span>{file.status.replace('-', ' ')}</span>
                     </Badge>
                   </TableCell>
                   <TableCell>{new Date(file.updatedAt).toLocaleDateString()}</TableCell>
@@ -130,3 +143,4 @@ export default function SafetyFilesPage() {
     </div>
   );
 }
+
