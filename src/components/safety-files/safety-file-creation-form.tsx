@@ -18,11 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as ShadcnCardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PlusCircle, Save, Trash2, XCircle } from "lucide-react";
+import { PlusCircle, Save, Trash2, XCircle, FileStack } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import React from "react";
 import { AUDITOR_PREDEFINED_DOCUMENTS } from '@/config/standard-documents';
+import { SAFETY_FILE_TEMPLATES, SafetyFileTemplate } from '@/config/safety-file-templates';
 
 const requiredDocumentSchema = z.object({
   name: z.string().min(1, "Document name is required."),
@@ -42,6 +43,8 @@ export function SafetyFileCreationForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [documentToAddFromDropdown, setDocumentToAddFromDropdown] = React.useState<string>("");
+  const [selectedTemplateName, setSelectedTemplateName] = React.useState<string>("");
+
 
   const form = useForm<SafetyFileFormValues>({
     resolver: zodResolver(safetyFileSchema),
@@ -69,6 +72,38 @@ export function SafetyFileCreationForm() {
       toast({ title: "Already Added", description: `"${documentToAddFromDropdown}" is already in the list or invalid selection.`, variant: "default" });
       setDocumentToAddFromDropdown("");
     }
+  };
+
+  const handleLoadTemplate = () => {
+    if (!selectedTemplateName) {
+      toast({ title: "No Template Selected", description: "Please select a template first.", variant: "default" });
+      return;
+    }
+    const template = SAFETY_FILE_TEMPLATES.find(t => t.name === selectedTemplateName);
+    if (!template) {
+      toast({ title: "Template Not Found", description: "Could not find the selected template.", variant: "destructive" });
+      return;
+    }
+
+    const currentDocsInForm = form.getValues('requiredDocuments').map(doc => doc.name);
+    let addedCount = 0;
+    let existingCount = 0;
+
+    template.documents.forEach(docName => {
+      if (!currentDocsInForm.includes(docName)) {
+        append({ name: docName, description: "" }); // Add with empty description, auditor can edit
+        addedCount++;
+      } else {
+        existingCount++;
+      }
+    });
+    
+    let toastMessage = `Added ${addedCount} document(s) from template "${template.name}".`;
+    if (existingCount > 0) {
+      toastMessage += ` ${existingCount} document(s) were already present.`;
+    }
+    toast({ title: "Template Applied", description: toastMessage });
+    setSelectedTemplateName(""); // Clear template selection
   };
 
   const filteredPredefinedDocuments = AUDITOR_PREDEFINED_DOCUMENTS.filter(
@@ -140,19 +175,46 @@ export function SafetyFileCreationForm() {
 
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Add Standard Document</CardTitle>
+            <CardTitle>Select Pre-built Template (Optional)</CardTitle>
             <ShadcnCardDescription>
-              Select a predefined document from the list and click 'Add Document'.
+              Load a set of common documents for a specific project type. You can modify the list afterwards.
+            </ShadcnCardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-center gap-2">
+              <Select value={selectedTemplateName} onValueChange={setSelectedTemplateName}>
+                <SelectTrigger className="w-full sm:flex-grow">
+                  <SelectValue placeholder="-- Select a template --" />
+                </SelectTrigger>
+                <SelectContent style={{ maxHeight: '250px', overflowY: 'auto' }}>
+                  {SAFETY_FILE_TEMPLATES.map((template) => (
+                    <SelectItem key={template.name} value={template.name}>
+                      {template.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button type="button" onClick={handleLoadTemplate} disabled={!selectedTemplateName} className="w-full mt-2 sm:mt-0 sm:w-auto">
+                <FileStack className="mr-2 h-4 w-4" /> Load Template Documents
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle>Add Standard Document Individually</CardTitle>
+            <ShadcnCardDescription>
+              Select a predefined document from the list and click 'Add Document', or add custom documents below.
             </ShadcnCardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col sm:flex-row items-center gap-2">
               <Select value={documentToAddFromDropdown} onValueChange={setDocumentToAddFromDropdown}>
                 <SelectTrigger className="w-full sm:flex-grow">
-                  <SelectValue placeholder="-- Select a document to add --" />
+                  <SelectValue placeholder="-- Select a standard document to add --" />
                 </SelectTrigger>
                 <SelectContent style={{ maxHeight: '250px', overflowY: 'auto' }}>
-                  {/* Removed the <SelectItem value="" disabled> placeholder here */}
                   {filteredPredefinedDocuments.map((docName) => (
                     <SelectItem key={docName} value={docName}>
                       {docName}
@@ -165,7 +227,7 @@ export function SafetyFileCreationForm() {
               </Button>
             </div>
              {filteredPredefinedDocuments.length === 0 && AUDITOR_PREDEFINED_DOCUMENTS.length > 0 && (
-                <p className="text-sm text-muted-foreground text-center pt-2">All standard documents have been added.</p>
+                <p className="text-sm text-muted-foreground text-center pt-2">All standard documents have been added or are part of the current selection.</p>
             )}
           </CardContent>
         </Card>
@@ -174,13 +236,13 @@ export function SafetyFileCreationForm() {
           <CardHeader>
             <CardTitle>Required Documents for this Safety File</CardTitle>
              <ShadcnCardDescription>
-              Review documents added from the standard list or add/edit custom ones below.
+              Review documents added from templates or standard list, edit descriptions, or add/remove custom ones.
             </ShadcnCardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {fields.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-4">
-                No documents added yet. Select from standard documents above or add a custom one.
+                No documents added yet. Select from templates, standard documents above, or add a custom one.
               </p>
             )}
             {fields.map((field, index) => (
