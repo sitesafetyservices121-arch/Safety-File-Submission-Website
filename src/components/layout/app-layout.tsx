@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -22,7 +23,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (userRole === null) {
     // Optional: Show a loading spinner or redirect if role isn't determined
-    // For now, render children to avoid breaking SSR if role check is async
     return <div className="flex min-h-screen items-center justify-center"><p>Loading user data...</p></div>;
   }
   
@@ -37,12 +37,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider defaultOpen>
       <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <div className="flex items-center justify-between p-2">
-            <Logo className="group-data-[collapsible=icon]:hidden" />
-            <div className="block group-data-[collapsible=icon]:hidden md:hidden">
-              <SidebarTrigger />
-            </div>
+        <SidebarHeader className="p-2 flex items-center justify-between">
+          {/* Logo visible when sidebar is expanded */}
+          <Logo className="group-data-[collapsible=icon]:hidden" />
+          {/* Sidebar trigger for mobile view, hidden on md+ screens or when sidebar is icon-only */}
+          <div className="block group-data-[collapsible=icon]:hidden md:hidden">
+            <SidebarTrigger />
           </div>
         </SidebarHeader>
         <SidebarContent>

@@ -1,8 +1,10 @@
+
 "use client";
 import React from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
+import Link from 'next/link'; // Import Next.js Link
 
 // Basic breadcrumb generation from pathname
 function generateBreadcrumbs(pathname: string) {
@@ -14,11 +16,11 @@ function generateBreadcrumbs(pathname: string) {
     if (name.toLowerCase() === 'ai audits') name = 'AI Audits';
     if (name.toLowerCase() === 'safety files') name = 'Safety Files';
 
-
     return { name, href };
   });
   // Ensure Dashboard is always the first breadcrumb if not already the only one
-  if (breadcrumbs.length === 0 || breadcrumbs[0].name.toLowerCase() !== 'dashboard') {
+  if (breadcrumbs.length === 0 || (breadcrumbs.length > 0 && breadcrumbs[0].name.toLowerCase() !== 'dashboard')) {
+     if (pathname === '/dashboard') return [{ name: 'Dashboard', href: '/dashboard' }];
     return [{ name: 'Dashboard', href: '/dashboard' }, ...breadcrumbs.filter(b => b.name.toLowerCase() !== 'dashboard')];
   }
   return breadcrumbs;
@@ -37,9 +39,9 @@ export function AppHeader() {
       <nav className="hidden md:flex items-center text-sm text-muted-foreground">
         {breadcrumbs.map((crumb, index) => (
           <React.Fragment key={crumb.href}>
-            <a href={crumb.href} className={`hover:text-foreground ${index === breadcrumbs.length -1 ? 'font-medium text-foreground' : ''}`}>
+            <Link href={crumb.href} className={`hover:text-foreground ${index === breadcrumbs.length - 1 ? 'font-medium text-foreground' : ''}`}>
               {crumb.name}
-            </a>
+            </Link>
             {index < breadcrumbs.length - 1 && <ChevronRight size={16} className="mx-1" />}
           </React.Fragment>
         ))}
