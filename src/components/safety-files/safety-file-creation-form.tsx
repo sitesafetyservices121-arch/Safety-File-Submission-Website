@@ -17,10 +17,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as ShadcnCardDescription } from "@/components/ui/card";
-import { PlusCircle, Save, Trash2, XCircle, BookCheck } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PlusCircle, Save, Trash2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import React from "react"; // Added React for useState and useEffect if needed later
+import React from "react";
+import { AUDITOR_PREDEFINED_DOCUMENTS } from '@/config/standard-documents';
 
 const requiredDocumentSchema = z.object({
   name: z.string().min(1, "Document name is required."),
@@ -36,22 +38,10 @@ const safetyFileSchema = z.object({
 
 type SafetyFileFormValues = z.infer<typeof safetyFileSchema>;
 
-const standardSafetyDocuments = [
-  { name: 'Site Safety Plan', description: 'Comprehensive plan covering all safety aspects of the site.' },
-  { name: 'Risk Assessment Matrix', description: 'Matrix identifying potential hazards and risk mitigation strategies.' },
-  { name: 'Emergency Response Plan', description: 'Procedures for handling emergencies, including evacuation and contacts.' },
-  { name: 'Toolbox Talk Records', description: 'Records of regular safety briefings and discussions.' },
-  { name: 'Incident Investigation Reports', description: 'Forms and procedures for reporting and investigating incidents.' },
-  { name: 'Employee Induction Records', description: 'Proof of induction for all site personnel.' },
-  { name: 'Medical Certificates', description: 'Valid medicals for relevant staff (if applicable).' },
-  { name: 'Equipment Inspection Log', description: 'Log for all major equipment inspections.' },
-  { name: 'Safe Work Method Statement (SWMS)', description: 'Step-by-step guide for performing high-risk tasks safely.' },
-  { name: 'Permit to Work System', description: 'Procedures for issuing and managing work permits (e.g., hot work, confined space).' }
-];
-
 export function SafetyFileCreationForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const [documentToAddFromDropdown, setDocumentToAddFromDropdown] = React.useState<string>("");
 
   const form = useForm<SafetyFileFormValues>({
     resolver: zodResolver(safetyFileSchema),
@@ -59,22 +49,31 @@ export function SafetyFileCreationForm() {
       projectName: "",
       projectDescription: "",
       contractorEmail: "",
-      requiredDocuments: [], // Start with an empty array
+      requiredDocuments: [],
     },
   });
 
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "requiredDocuments",
   });
 
   const currentRequiredDocNames = fields.map(field => field.name);
 
-  const addStandardDocument = (doc: { name: string, description?: string }) => {
-    if (!currentRequiredDocNames.includes(doc.name)) {
-      append({ name: doc.name, description: doc.description || "" });
+  const handleAddSelectedDocument = () => {
+    if (documentToAddFromDropdown && !currentRequiredDocNames.includes(documentToAddFromDropdown)) {
+      append({ name: documentToAddFromDropdown, description: "" });
+      toast({ title: "Document Added", description: `"${documentToAddFromDropdown}" added to requirements.` });
+      setDocumentToAddFromDropdown(""); // Reset dropdown selection
+    } else if (documentToAddFromDropdown) {
+      toast({ title: "Already Added", description: `"${documentToAddFromDropdown}" is already in the list or invalid selection.`, variant: "default" });
+      setDocumentToAddFromDropdown("");
     }
   };
+
+  const filteredPredefinedDocuments = AUDITOR_PREDEFINED_DOCUMENTS.filter(
+    docName => !currentRequiredDocNames.includes(docName)
+  );
 
   function onSubmit(values: SafetyFileFormValues) {
     console.log("Safety File Created:", values);
@@ -141,38 +140,41 @@ export function SafetyFileCreationForm() {
 
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Standard Safety Documents</CardTitle>
+            <CardTitle>Add Standard Document</CardTitle>
             <ShadcnCardDescription>
-              Select from common safety documents to add them to the required list.
+              Select a predefined document from the list and click 'Add Document'.
             </ShadcnCardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {standardSafetyDocuments.map((stdDoc, index) => (
-              <div key={`std-${index}`} className="flex items-center justify-between p-3 border rounded-md bg-card-foreground/5">
-                <div>
-                  <p className="font-medium">{stdDoc.name}</p>
-                  {stdDoc.description && <p className="text-xs text-muted-foreground">{stdDoc.description}</p>}
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => addStandardDocument(stdDoc)}
-                  disabled={currentRequiredDocNames.includes(stdDoc.name)}
-                >
-                  <BookCheck className="mr-2 h-4 w-4" /> {currentRequiredDocNames.includes(stdDoc.name) ? 'Added' : 'Add to File'}
-                </Button>
-              </div>
-            ))}
+          <CardContent className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-center gap-2">
+              <Select value={documentToAddFromDropdown} onValueChange={setDocumentToAddFromDropdown}>
+                <SelectTrigger className="w-full sm:flex-grow">
+                  <SelectValue placeholder="-- Select a document to add --" />
+                </SelectTrigger>
+                <SelectContent style={{ maxHeight: '250px', overflowY: 'auto' }}>
+                  <SelectItem value="" disabled>-- Select a document to add --</SelectItem>
+                  {filteredPredefinedDocuments.map((docName) => (
+                    <SelectItem key={docName} value={docName}>
+                      {docName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button type="button" onClick={handleAddSelectedDocument} disabled={!documentToAddFromDropdown} className="w-full mt-2 sm:mt-0 sm:w-auto">
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Selected Document
+              </Button>
+            </div>
+             {filteredPredefinedDocuments.length === 0 && AUDITOR_PREDEFINED_DOCUMENTS.length > 0 && (
+                <p className="text-sm text-muted-foreground text-center pt-2">All standard documents have been added.</p>
+            )}
           </CardContent>
         </Card>
-
 
         <Card className="shadow-lg">
           <CardHeader>
             <CardTitle>Required Documents for this Safety File</CardTitle>
              <ShadcnCardDescription>
-              Review documents added from the standard list or add custom ones below.
+              Review documents added from the standard list or add/edit custom ones below.
             </ShadcnCardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -231,9 +233,9 @@ export function SafetyFileCreationForm() {
             </Button>
             <FormField
               control={form.control}
-              name="requiredDocuments" // This is for array-level errors
+              name="requiredDocuments" 
               render={({ fieldState }) => (
-                <FormMessage>{fieldState.error?.message}</FormMessage>
+                <FormMessage>{fieldState.error?.message || fieldState.error?.root?.message}</FormMessage>
               )}
             />
           </CardContent>
