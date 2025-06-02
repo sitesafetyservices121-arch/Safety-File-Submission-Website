@@ -64,7 +64,7 @@ export function SafetyFileCreationForm() {
     if (documentToAddFromDropdown && !currentRequiredDocNames.includes(documentToAddFromDropdown)) {
       append({ name: documentToAddFromDropdown, description: "" });
       toast({ title: "Document Added", description: `"${documentToAddFromDropdown}" added to requirements.` });
-      setDocumentToAddFromDropdown(""); // Reset dropdown selection
+      setDocumentToAddFromDropdown(""); 
     } else if (documentToAddFromDropdown) {
       toast({ title: "Already Added", description: `"${documentToAddFromDropdown}" is already in the list or invalid selection.`, variant: "default" });
       setDocumentToAddFromDropdown("");
@@ -152,7 +152,7 @@ export function SafetyFileCreationForm() {
                   <SelectValue placeholder="-- Select a document to add --" />
                 </SelectTrigger>
                 <SelectContent style={{ maxHeight: '250px', overflowY: 'auto' }}>
-                  <SelectItem value="" disabled>-- Select a document to add --</SelectItem>
+                  {/* Removed the <SelectItem value="" disabled> placeholder here */}
                   {filteredPredefinedDocuments.map((docName) => (
                     <SelectItem key={docName} value={docName}>
                       {docName}
