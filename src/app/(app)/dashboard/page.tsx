@@ -1,10 +1,18 @@
+
 "use client";
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle } from "lucide-react";
+import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
 import type { UserRole } from '@/types';
+import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltipContent,
+  ChartLegend,
+  type ChartConfig
+} from "@/components/ui/chart";
 
 // Mock data - replace with actual data fetching
 const mockDashboardData = {
@@ -20,6 +28,13 @@ const mockDashboardData = {
   },
 };
 
+const contractorChartConfig = {
+  pending: { label: "Pending Actions", color: "hsl(var(--chart-4))" }, // Yellow
+  approved: { label: "Approved Files", color: "hsl(var(--chart-2))" }, // Green
+  expiring: { label: "Upcoming Expiries", color: "hsl(var(--chart-1))" }, // Orange
+} satisfies ChartConfig;
+
+
 export default function DashboardPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
 
@@ -33,6 +48,13 @@ export default function DashboardPage() {
   }
 
   const data = userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor;
+
+  const contractorChartData = [
+    { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
+    { status: "approved", count: data.approvedFiles || 0, fill: "var(--color-approved)" },
+    { status: "expiring", count: data.upcomingExpiries || 0, fill: "var(--color-expiring)" },
+  ].filter(item => item.count > 0);
+
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -125,6 +147,57 @@ export default function DashboardPage() {
           </>
         )}
       </div>
+      
+      {userRole === 'contractor' && contractorChartData.length > 0 && (
+        <Card className="mt-8 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <PieChartIcon className="mr-2 h-5 w-5 text-primary" />
+              Compliance Overview
+            </CardTitle>
+            <CardDescription>Visual summary of your safety file statuses.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <ChartContainer config={contractorChartConfig} className="mx-auto aspect-square max-h-[300px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Tooltip
+                    cursor={false}
+                    content={<ChartTooltipContent hideLabel />}
+                  />
+                  <Pie
+                    data={contractorChartData}
+                    dataKey="count"
+                    nameKey="status"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={100}
+                    innerRadius={60}
+                    labelLine={false}
+                    label={({ cy, midAngle, innerRadius, outerRadius, percent, index }) => {
+                        const RADIAN = Math.PI / 180;
+                        const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                        const x = cy + radius * Math.cos(-midAngle * RADIAN);
+                        const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                        return (
+                          <text x={x} y={y} fill="white" textAnchor={x > cy ? 'start' : 'end'} dominantBaseline="central" fontSize="12px">
+                            {`${(percent * 100).toFixed(0)}%`}
+                          </text>
+                        );
+                    }}
+                  >
+                    {contractorChartData.map((entry) => (
+                      <Cell key={`cell-${entry.status}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                   <ChartLegend content={<ChartLegend />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      )}
+
 
       <Card className="mt-8 shadow-lg">
         <CardHeader>
@@ -158,3 +231,6 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+
+    
