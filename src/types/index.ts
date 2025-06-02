@@ -22,6 +22,7 @@ export interface RequiredDocument {
   id: string;
   name: string;
   description?: string;
+  expiryTracked?: boolean; // Added to track if expiry is relevant
 }
 
 export interface UploadedDocument {

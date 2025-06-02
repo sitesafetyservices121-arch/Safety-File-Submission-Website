@@ -180,7 +180,7 @@ export default function SafetyFileDetailPage() {
                                     <div className="flex justify-between items-center">
                                       <span>{doc.name}</span>
                                       {uploaded && expiryDate ? (
-                                        <Badge variant={isExpired ? "destructive" : isSoonToExpire ? "secondary" : "default"} className="bg-yellow-500 text-black">
+                                        <Badge variant={isExpired ? "destructive" : isSoonToExpire ? "secondary" : "default"} className={isSoonToExpire ? "bg-yellow-500 text-black" : ""}>
                                             {isExpired ? 'Expired: ' : isSoonToExpire ? 'Expires Soon: ' : 'Expires: '} 
                                             {expiryDate.toLocaleDateString()}
                                         </Badge>
