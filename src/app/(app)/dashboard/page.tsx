@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon } from "lucide-react";
+import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon, ClipboardEdit, List } from "lucide-react";
 import Link from "next/link";
-import type { UserRole } from '@/types';
+import type { UserRole, SafetyFile } from '@/types'; // Added SafetyFile
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   ChartContainer,
@@ -13,6 +13,7 @@ import {
   ChartLegend,
   type ChartConfig
 } from "@/components/ui/chart";
+import { Badge } from '@/components/ui/badge';
 
 // Mock data - replace with actual data fetching
 const mockDashboardData = {
@@ -22,7 +23,12 @@ const mockDashboardData = {
     upcomingExpiries: 2,
   },
   auditor: {
-    filesToReview: 7,
+    filesToReview: 2, // This count should match the length of actionableFiles for consistency
+    actionableFiles: [
+      { id: 'sf001', name: 'Alpha Site Construction', status: 'in-review', contractorName: 'BuildWell Ltd.' },
+      { id: 'sf003', name: 'Gamma Pipeline Inspection', status: 'requires-action', contractorName: 'SafePave Inc.' },
+      // Add more mock files here if needed, but the UI will typically show a slice
+    ] as Partial<SafetyFile>[],
     overdueFiles: 1,
     totalContractors: 15,
   },
@@ -54,6 +60,26 @@ export default function DashboardPage() {
     { status: "approved", count: data.approvedFiles || 0, fill: "var(--color-approved)" },
     { status: "expiring", count: data.upcomingExpiries || 0, fill: "var(--color-expiring)" },
   ].filter(item => item.count > 0);
+
+  const getFileStatusBadgeVariant = (status: SafetyFile['status'] | undefined) => {
+    switch (status) {
+      case 'approved': return 'default';
+      case 'in-review': return 'secondary';
+      case 'requires-action': return 'destructive';
+      case 'pending': return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  const FileStatusIcon = ({ status }: { status: SafetyFile['status'] | undefined }) => {
+    switch (status) {
+      case 'approved': return <FileCheck2 className="mr-1.5 h-3.5 w-3.5" />;
+      case 'in-review': return <ClipboardEdit className="mr-1.5 h-3.5 w-3.5" />;
+      case 'requires-action': return <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />;
+      case 'pending': return <FileClock className="mr-1.5 h-3.5 w-3.5" />;
+      default: return null;
+    }
+  };
 
 
   return (
@@ -114,14 +140,38 @@ export default function DashboardPage() {
 
         {userRole === 'auditor' && (
           <>
-            <Card className="shadow-lg hover:shadow-primary/20 transition-shadow">
+            <Card className="shadow-lg hover:shadow-primary/20 transition-shadow md:col-span-2 lg:col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Files to Review</CardTitle>
-                <FileClock className="h-5 w-5 text-primary" />
+                <List className="h-5 w-5 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.filesToReview}</div>
-                <p className="text-xs text-muted-foreground">Safety files awaiting your approval</p>
+                <div className="text-2xl font-bold mb-2">{data.filesToReview}</div>
+                {(data.actionableFiles && data.actionableFiles.length > 0) ? (
+                  <>
+                    <ul className="space-y-2 text-sm">
+                      {data.actionableFiles.slice(0, 3).map(file => (
+                        <li key={file.id} className="p-2 rounded-md bg-muted/50 hover:bg-muted">
+                          <Link href={`/safety-files/${file.id}`} className="block">
+                            <div className="font-medium text-foreground group-hover:text-primary transition-colors">{file.projectName || 'Unnamed Project'}</div>
+                            <div className="text-xs text-muted-foreground mb-1">Contractor: {file.contractorName || 'N/A'}</div>
+                            <Badge variant={getFileStatusBadgeVariant(file.status)} className="capitalize text-xs px-1.5 py-0.5 h-auto">
+                              <FileStatusIcon status={file.status} />
+                              {file.status?.replace('-', ' ') || 'Unknown'}
+                            </Badge>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {data.actionableFiles.length > 3 && (
+                       <Button variant="link" asChild className="mt-2 px-0 text-primary">
+                         <Link href="/safety-files">View all files...</Link>
+                       </Button>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No files currently awaiting your review.</p>
+                )}
               </CardContent>
             </Card>
             <Card className="shadow-lg hover:shadow-destructive/20 transition-shadow">
@@ -232,5 +282,7 @@ export default function DashboardPage() {
   );
 }
 
+
+    
 
     
