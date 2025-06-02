@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -5,13 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent } from 'lucide-react';
 import type { SafetyFile, UserRole, UploadedDocument, RequiredDocument } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
 import { DocumentReviewItem } from '@/components/safety-files/document-review-item';
 import { AiAuditSection } from '@/components/safety-files/ai-audit-section';
 import { ChatInterface } from '@/components/chat/chat-interface';
+import { Progress } from '@/components/ui/progress';
 
 // Mock data for a single safety file
 const mockSafetyFile: SafetyFile = {
@@ -28,10 +30,13 @@ const mockSafetyFile: SafetyFile = {
     { id: 'rd002', name: 'Risk Assessment Matrix', description: 'Matrix identifying all potential risks.' },
     { id: 'rd003', name: 'Employee Induction Records', description: 'Proof of induction for all site personnel.' },
     { id: 'rd004', name: 'Medical Certificates', description: 'Valid medicals for relevant staff.', expiryTracked: true },
+    { id: 'rd005', name: 'Equipment Inspection Log', description: 'Log for all major equipment.' },
   ],
   uploadedDocuments: [
     { id: 'ud001', requiredDocumentId: 'rd001', fileName: 'Site_Safety_Plan_v1.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: undefined },
     { id: 'ud002', requiredDocumentId: 'rd002', fileName: 'Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: undefined },
+    // ud003 (for rd003) is missing
+    { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'Med_Certs_Staff.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() }, // Tracked expiry
   ],
   createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
   updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), // 2 days ago
@@ -42,13 +47,12 @@ export default function SafetyFileDetailPage() {
   const router = useRouter();
   const id = params.id as string;
   const [userRole, setUserRole] = useState<UserRole | null>(null);
-  const [safetyFile, setSafetyFile] = useState<SafetyFile | null>(null); // Add state for safetyFile
+  const [safetyFile, setSafetyFile] = useState<SafetyFile | null>(null); 
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    // In a real app, fetch safety file by id
-    setSafetyFile(mockSafetyFile); // Use mock data
+    setSafetyFile(mockSafetyFile); 
   }, [id]);
 
   if (!userRole || !safetyFile) {
@@ -59,24 +63,42 @@ export default function SafetyFileDetailPage() {
     return safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === reqDocId);
   };
   
-  const overallProgress = Math.round(
-    (safetyFile.uploadedDocuments.filter(d => d.status === 'approved').length / safetyFile.requiredDocuments.length) * 100
-  );
+  // Contractor Upload Progress: % of required documents that have at least one upload
+  const uploadedRequiredDocsCount = safetyFile.requiredDocuments.filter(
+    reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
+  ).length;
+  const contractorUploadProgress = safetyFile.requiredDocuments.length > 0
+    ? Math.round((uploadedRequiredDocsCount / safetyFile.requiredDocuments.length) * 100)
+    : 0;
+
+  // Auditor Review Progress: % of *uploaded* documents that are approved or rejected
+  const reviewedUploadedDocsCount = safetyFile.uploadedDocuments.filter(
+    doc => doc.status === 'approved' || doc.status === 'rejected'
+  ).length;
+  const auditorReviewProgress = safetyFile.uploadedDocuments.length > 0
+    ? Math.round((reviewedUploadedDocsCount / safetyFile.uploadedDocuments.length) * 100)
+    : 0;
+  
+  // Overall Approval Progress (Final Compliance): % of required documents that are approved
+  const approvedDocsCount = safetyFile.uploadedDocuments.filter(d => d.status === 'approved').length;
+  const overallApprovalProgress = safetyFile.requiredDocuments.length > 0
+    ? Math.round((approvedDocsCount / safetyFile.requiredDocuments.length) * 100)
+    : 0;
+
 
   const handleDocumentUpload = (requiredDocId: string, file: File) => {
     console.log(`Uploading ${file.name} for ${requiredDocId}`);
-    // Mock upload
     const newUploadedDoc: UploadedDocument = {
       id: `ud${Date.now()}`,
       requiredDocumentId: requiredDocId,
       fileName: file.name,
-      fileUrl: URL.createObjectURL(file), // Temporary URL for display
+      fileUrl: URL.createObjectURL(file), 
       status: 'uploaded',
       uploadedAt: new Date().toISOString(),
     };
     setSafetyFile(prev => prev ? ({
       ...prev,
-      uploadedDocuments: [...prev.uploadedDocuments, newUploadedDoc]
+      uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc] // Replace if re-uploading for same reqDoc
     }) : null);
   };
 
@@ -110,14 +132,41 @@ export default function SafetyFileDetailPage() {
                 <span className="text-sm text-muted-foreground">Last Updated: {new Date(safetyFile.updatedAt).toLocaleDateString()}</span>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <p><strong className="font-medium">Auditor:</strong> {safetyFile.auditorName}</p>
               <p><strong className="font-medium">Created:</strong> {new Date(safetyFile.createdAt).toLocaleDateString()}</p>
-              <div className="mt-4">
-                <h4 className="font-medium mb-1">Overall Progress: {overallProgress}%</h4>
-                <div className="w-full bg-muted rounded-full h-2.5">
-                  <div className="bg-primary h-2.5 rounded-full" style={{ width: `${overallProgress}%` }}></div>
-                </div>
+              
+              <div className="mt-2">
+                <h4 className="font-medium mb-1 text-sm flex items-center">
+                  <UploadCloud className="mr-2 h-4 w-4 text-primary" />
+                  Contractor Upload Status: {contractorUploadProgress}%
+                </h4>
+                <Progress value={contractorUploadProgress} className="h-2" aria-label={`Contractor upload progress ${contractorUploadProgress}%`} />
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {uploadedRequiredDocsCount} of {safetyFile.requiredDocuments.length} required documents uploaded.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-1 text-sm flex items-center">
+                  <ShieldCheck className="mr-2 h-4 w-4 text-primary" />
+                  Auditor Review Status: {auditorReviewProgress}%
+                </h4>
+                <Progress value={auditorReviewProgress} className="h-2" aria-label={`Auditor review progress ${auditorReviewProgress}%`} />
+                 <p className="text-xs text-muted-foreground mt-0.5">
+                  {reviewedUploadedDocsCount} of {safetyFile.uploadedDocuments.length} uploaded documents reviewed.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-1 text-sm flex items-center">
+                  <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
+                  Final Approval Status: {overallApprovalProgress}%
+                </h4>
+                <Progress value={overallApprovalProgress} className="h-2 bg-green-500/30 [&>div]:bg-green-500" aria-label={`Final approval progress ${overallApprovalProgress}%`} />
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {approvedDocsCount} of {safetyFile.requiredDocuments.length} required documents fully approved.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -202,3 +251,6 @@ export default function SafetyFileDetailPage() {
     </div>
   );
 }
+
+
+    
