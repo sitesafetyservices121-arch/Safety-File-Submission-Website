@@ -6,10 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Eye, PlusCircle, Filter, Search, CheckCircle2, ClipboardEdit, AlertTriangle, FileClock } from 'lucide-react';
+import { Eye, PlusCircle, Filter as FilterIcon, Search, CheckCircle2, ClipboardEdit, AlertTriangle, FileClock, ChevronDown } from 'lucide-react';
 import type { SafetyFile, UserRole } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const mockSafetyFiles: SafetyFile[] = [
   { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.' },
@@ -24,11 +33,20 @@ const mockSafetyFiles: SafetyFile[] = [
   contractorName: sf.contractorName || `Contractor ${sf.contractorId}`,
 }));
 
+const ALL_STATUSES = 'all';
+const STATUS_OPTIONS: { value: SafetyFile['status'] | typeof ALL_STATUSES; label: string }[] = [
+    { value: ALL_STATUSES, label: 'All Statuses' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'in-review', label: 'In Review' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'requires-action', label: 'Requires Action' },
+];
+
 
 export default function SafetyFilesPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterStatus, setFilterStatus] = useState<SafetyFile['status'] | typeof ALL_STATUSES>(ALL_STATUSES);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
@@ -58,7 +76,7 @@ export default function SafetyFilesPage() {
   const filteredFiles = mockSafetyFiles.filter(file => {
     const matchesSearch = file.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           file.contractorName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || file.status === filterStatus;
+    const matchesStatus = filterStatus === ALL_STATUSES || file.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
 
@@ -73,6 +91,8 @@ export default function SafetyFilesPage() {
       )}
     </>
   );
+  
+  const selectedFilterLabel = STATUS_OPTIONS.find(opt => opt.value === filterStatus)?.label || 'Filter by Status';
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -91,10 +111,28 @@ export default function SafetyFilesPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            {/* Placeholder for filter button/dropdown */}
-            <Button variant="outline">
-              <Filter className="mr-2 h-4 w-4" /> Filter
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="w-full sm:w-auto">
+                  <FilterIcon className="mr-2 h-4 w-4" /> 
+                  {selectedFilterLabel}
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56">
+                <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup value={filterStatus} onValueChange={(value) => setFilterStatus(value as SafetyFile['status'] | typeof ALL_STATUSES)}>
+                  {STATUS_OPTIONS.map(option => (
+                    <DropdownMenuRadioItem key={option.value} value={option.value}>
+                      {option.label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
           </div>
         </CardHeader>
         <CardContent>
@@ -132,7 +170,7 @@ export default function SafetyFilesPage() {
               )) : (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center h-24">
-                    No safety files found.
+                    No safety files found matching your criteria.
                   </TableCell>
                 </TableRow>
               )}
@@ -143,4 +181,3 @@ export default function SafetyFilesPage() {
     </div>
   );
 }
-
