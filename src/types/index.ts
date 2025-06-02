@@ -46,6 +46,9 @@ export interface SafetyFile {
   uploadedDocuments: UploadedDocument[];
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
+  projectName: string;
+  contractorName: string;
+  auditorName?: string;
 }
 
 export interface Employee {
@@ -65,4 +68,32 @@ export interface ChatMessage {
   senderName: string;
   timestamp: string; // ISO date string
   text: string;
+}
+
+// Incident Reporting Types
+export type IncidentType = 'Accident' | 'Incident' | 'Near Miss';
+export const incidentTypes: IncidentType[] = ['Accident', 'Incident', 'Near Miss'];
+
+export type IncidentSeverity = 'Minor' | 'Moderate' | 'Major' | 'Critical';
+export const incidentSeverities: IncidentSeverity[] = ['Minor', 'Moderate', 'Major', 'Critical'];
+
+export type IncidentStatus = 'Reported' | 'Under Investigation' | 'Action Required' | 'Resolved' | 'Closed';
+export const incidentStatuses: IncidentStatus[] = ['Reported', 'Under Investigation', 'Action Required', 'Resolved', 'Closed'];
+
+
+export interface IncidentReport {
+  id: string;
+  type: IncidentType;
+  occurrenceDate: string; // ISO date string (date part only)
+  occurrenceTime: string; // HH:mm format
+  location: string;
+  description: string;
+  severity: IncidentSeverity;
+  reportedByContractorId: string;
+  reportedByContractorName: string; // For display convenience
+  reportedAt: string; // ISO date string, when the report was submitted
+  status: IncidentStatus;
+  auditorRemarks?: string;
+  projectId?: string; // Optional: link to a specific project
+  projectName?: string; // Optional: for display
 }

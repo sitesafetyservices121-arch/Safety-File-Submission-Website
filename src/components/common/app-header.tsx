@@ -6,13 +6,22 @@ import { ChevronRight } from 'lucide-react';
 
 // Basic breadcrumb generation from pathname
 function generateBreadcrumbs(pathname: string) {
-  const pathSegments = pathname.split('/').filter(segment => segment);
+  const pathSegments = pathname.split('/').filter(segment => segment && !/\[.*?\]/.test(segment)); // Filter out dynamic segments like [id]
   const breadcrumbs = pathSegments.map((segment, index) => {
     const href = '/' + pathSegments.slice(0, index + 1).join('/');
-    const name = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+    // Capitalize and replace hyphens, special handling for "Ai Audits"
+    let name = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+    if (name.toLowerCase() === 'ai audits') name = 'AI Audits';
+    if (name.toLowerCase() === 'safety files') name = 'Safety Files';
+
+
     return { name, href };
   });
-  return [{ name: 'Dashboard', href: '/dashboard' }, ...breadcrumbs.filter(b => b.name.toLowerCase() !== 'dashboard')];
+  // Ensure Dashboard is always the first breadcrumb if not already the only one
+  if (breadcrumbs.length === 0 || breadcrumbs[0].name.toLowerCase() !== 'dashboard') {
+    return [{ name: 'Dashboard', href: '/dashboard' }, ...breadcrumbs.filter(b => b.name.toLowerCase() !== 'dashboard')];
+  }
+  return breadcrumbs;
 }
 
 

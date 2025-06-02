@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton } from '@/components/ui/sidebar';
-import { LayoutDashboard, FolderKanban, Users, FileText, Briefcase, UserCheck, ShieldAlert, Bot } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Users, FileText, Briefcase, UserCheck, ShieldAlert, Bot, AlertTriangle as IncidentIcon } from 'lucide-react';
 import type { UserRole } from '@/types';
 
 interface NavItem {
@@ -29,7 +29,8 @@ const navItems: NavItem[] = [
       { href: '/safety-files/create', label: 'Create New', icon: Briefcase, roles: ['auditor'] },
     ]
   },
-  { href: '/employees', label: 'Employees', icon: Users, roles: ['contractor', 'auditor'] }, // Auditors might view employee compliance data too
+  { href: '/employees', label: 'Employees', icon: Users, roles: ['contractor', 'auditor'] },
+  { href: '/incident-reporting', label: 'Incident Reporting', icon: IncidentIcon, roles: ['auditor', 'contractor'] },
   { href: '/expiry-tracking', label: 'Expiry Tracking', icon: ShieldAlert, roles: ['auditor', 'contractor'] },
   { href: '/ai-audits', label: 'AI Audits', icon: Bot, roles: ['auditor'] },
 ];
@@ -43,7 +44,14 @@ export function SidebarNav({ userRole }: SidebarNavProps) {
 
   const isActive = (href: string, segment?: string) => {
     if (segment) return pathname.startsWith(`/${segment}`);
-    return pathname === href || pathname.startsWith(`${href}/`);
+    // For exact matches or parent routes like /dashboard, /employees
+    if (href === pathname) return true;
+    // For sub-routes like /safety-files/sf001, ensure it's not matching /safety-files while on /safety-files/create
+    if (pathname.startsWith(`${href}/`) && href !== '/safety-files') return true;
+    // Special handling for /safety-files to not be active if on /safety-files/create
+    if (href === '/safety-files' && pathname === '/safety-files') return true;
+    
+    return false;
   };
 
   const renderNavItem = (item: NavItem) => {
@@ -55,29 +63,32 @@ export function SidebarNav({ userRole }: SidebarNavProps) {
 
     if (item.subItems && item.subItems.length > 0) {
       const visibleSubItems = item.subItems.filter(sub => !sub.roles || sub.roles.includes(userRole));
-      if (visibleSubItems.length === 0 && item.href === '#') return null; // Hide parent if no visible subitems and it's a dummy link
+      if (visibleSubItems.length === 0 && item.href === '#') return null;
+
+      // Check if any sub-item is active to make the parent active for dropdown behavior
+      const isParentOfActiveSubItem = visibleSubItems.some(subItem => isActive(subItem.href));
 
       return (
         <SidebarMenuItem key={item.label}>
           <SidebarMenuButton
-            isActive={active}
+            isActive={active || isParentOfActiveSubItem}
             asChild={!item.subItems || item.href !== '#'}
             className="justify-start"
             {...(item.href !== '#' ? { asChild: true } : {})}
           >
-            {item.href !== '#' ? (
+            {item.href !== '#' && item.href !== '/safety-files' ? ( // Ensure Safety Files main link is clickable
               <Link href={item.href}>
                 <item.icon />
                 <span>{item.label}</span>
               </Link>
-            ) : (
-              <>
+            ) : ( // For parent items like "Safety Files" that act as a header for a sub-menu
+              <Link href={item.href}>
                 <item.icon />
                 <span>{item.label}</span>
-              </>
+              </Link>
             )}
           </SidebarMenuButton>
-          {active && visibleSubItems.length > 0 && (
+          {(active || isParentOfActiveSubItem) && visibleSubItems.length > 0 && (
             <SidebarMenuSub>
               {visibleSubItems.map(subItem => (
                 <SidebarMenuSubItem key={subItem.label}>
