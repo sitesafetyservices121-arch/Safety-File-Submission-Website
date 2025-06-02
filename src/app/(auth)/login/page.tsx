@@ -11,7 +11,7 @@ export default function LoginPage() {
         </div>
         <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to access your safety files and tools.
+          Sign in to access RAK-Safety Support Services.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Safety File Submission Website',
-  description: 'Manage and audit safety files efficiently.',
+  title: 'RAK-Safety Support Services',
+  description: 'Manage and audit safety files efficiently with RAK-Safety Support Services.',
 };
 
 export default function RootLayout({

@@ -12,7 +12,7 @@ export function Logo({ className, iconSize = 32, textSize = "text-2xl" }: LogoPr
     <div className={`flex items-center gap-2 ${className}`}>
       <ShieldCheck size={iconSize} className="text-primary" />
       <span className={`font-headline font-semibold ${textSize} text-foreground`}>
-        SafetyFirst
+        RAK-Safety
       </span>
     </div>
   );
