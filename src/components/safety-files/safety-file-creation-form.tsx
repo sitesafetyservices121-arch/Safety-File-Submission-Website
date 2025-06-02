@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,10 +16,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Save, Trash2, XCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription as ShadcnCardDescription } from "@/components/ui/card";
+import { PlusCircle, Save, Trash2, XCircle, BookCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import React from "react"; // Added React for useState and useEffect if needed later
 
 const requiredDocumentSchema = z.object({
   name: z.string().min(1, "Document name is required."),
@@ -28,16 +30,23 @@ const requiredDocumentSchema = z.object({
 const safetyFileSchema = z.object({
   projectName: z.string().min(1, "Project name is required."),
   projectDescription: z.string().optional(),
-  contractorEmail: z.string().email("Invalid contractor email."), // Simplified: in real app, select from users
+  contractorEmail: z.string().email("Invalid contractor email."),
   requiredDocuments: z.array(requiredDocumentSchema).min(1, "At least one required document must be added."),
 });
 
 type SafetyFileFormValues = z.infer<typeof safetyFileSchema>;
 
-// Mock data for contractors - in a real app, this would come from an API
-const mockContractors = [
-  { id: "C001", name: "BuildWell Ltd.", email: "contact@buildwell.com" },
-  { id: "C002", name: "SafeFix Solutions", email: "info@safefix.com" },
+const standardSafetyDocuments = [
+  { name: 'Site Safety Plan', description: 'Comprehensive plan covering all safety aspects of the site.' },
+  { name: 'Risk Assessment Matrix', description: 'Matrix identifying potential hazards and risk mitigation strategies.' },
+  { name: 'Emergency Response Plan', description: 'Procedures for handling emergencies, including evacuation and contacts.' },
+  { name: 'Toolbox Talk Records', description: 'Records of regular safety briefings and discussions.' },
+  { name: 'Incident Investigation Reports', description: 'Forms and procedures for reporting and investigating incidents.' },
+  { name: 'Employee Induction Records', description: 'Proof of induction for all site personnel.' },
+  { name: 'Medical Certificates', description: 'Valid medicals for relevant staff (if applicable).' },
+  { name: 'Equipment Inspection Log', description: 'Log for all major equipment inspections.' },
+  { name: 'Safe Work Method Statement (SWMS)', description: 'Step-by-step guide for performing high-risk tasks safely.' },
+  { name: 'Permit to Work System', description: 'Procedures for issuing and managing work permits (e.g., hot work, confined space).' }
 ];
 
 export function SafetyFileCreationForm() {
@@ -50,18 +59,25 @@ export function SafetyFileCreationForm() {
       projectName: "",
       projectDescription: "",
       contractorEmail: "",
-      requiredDocuments: [{ name: "", description: "" }],
+      requiredDocuments: [], // Start with an empty array
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: "requiredDocuments",
   });
 
+  const currentRequiredDocNames = fields.map(field => field.name);
+
+  const addStandardDocument = (doc: { name: string, description?: string }) => {
+    if (!currentRequiredDocNames.includes(doc.name)) {
+      append({ name: doc.name, description: doc.description || "" });
+    }
+  };
+
   function onSubmit(values: SafetyFileFormValues) {
     console.log("Safety File Created:", values);
-    // TODO: Implement actual API call to create safety file
     toast({
       title: "Safety File Created",
       description: `Safety file for project "${values.projectName}" has been successfully created.`,
@@ -125,19 +141,56 @@ export function SafetyFileCreationForm() {
 
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Required Documents</CardTitle>
+            <CardTitle>Standard Safety Documents</CardTitle>
+            <ShadcnCardDescription>
+              Select from common safety documents to add them to the required list.
+            </ShadcnCardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {standardSafetyDocuments.map((stdDoc, index) => (
+              <div key={`std-${index}`} className="flex items-center justify-between p-3 border rounded-md bg-card-foreground/5">
+                <div>
+                  <p className="font-medium">{stdDoc.name}</p>
+                  {stdDoc.description && <p className="text-xs text-muted-foreground">{stdDoc.description}</p>}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => addStandardDocument(stdDoc)}
+                  disabled={currentRequiredDocNames.includes(stdDoc.name)}
+                >
+                  <BookCheck className="mr-2 h-4 w-4" /> {currentRequiredDocNames.includes(stdDoc.name) ? 'Added' : 'Add to File'}
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle>Required Documents for this Safety File</CardTitle>
+             <ShadcnCardDescription>
+              Review documents added from the standard list or add custom ones below.
+            </ShadcnCardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {fields.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No documents added yet. Select from standard documents above or add a custom one.
+              </p>
+            )}
             {fields.map((field, index) => (
               <div key={field.id} className="p-4 border rounded-md space-y-4 relative bg-card-foreground/5">
                  <FormField
                   control={form.control}
                   name={`requiredDocuments.${index}.name`}
-                  render={({ field }) => (
+                  render={({ field: formField }) => (
                     <FormItem>
                       <FormLabel>Document Name #{index + 1}</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Site Safety Plan, Risk Assessment" {...field} />
+                        <Input placeholder="e.g., Site Safety Plan, Risk Assessment" {...formField} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -146,28 +199,26 @@ export function SafetyFileCreationForm() {
                 <FormField
                   control={form.control}
                   name={`requiredDocuments.${index}.description`}
-                  render={({ field }) => (
+                  render={({ field: formField }) => (
                     <FormItem>
                       <FormLabel>Description (Optional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Specific requirements or details for this document." {...field} />
+                        <Textarea placeholder="Specific requirements or details for this document." {...formField} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                {fields.length > 1 && (
-                   <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-2 right-2 text-destructive hover:bg-destructive/10"
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    <span className="sr-only">Remove document</span>
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2 text-destructive hover:bg-destructive/10"
+                  onClick={() => remove(index)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span className="sr-only">Remove document</span>
+                </Button>
               </div>
             ))}
             <Button
@@ -176,12 +227,14 @@ export function SafetyFileCreationForm() {
               onClick={() => append({ name: "", description: "" })}
               className="mt-2"
             >
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Document
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Custom Document
             </Button>
             <FormField
               control={form.control}
-              name="requiredDocuments"
-              render={() => <FormMessage />} // For array-level errors like minLength
+              name="requiredDocuments" // This is for array-level errors
+              render={({ fieldState }) => (
+                <FormMessage>{fieldState.error?.message}</FormMessage>
+              )}
             />
           </CardContent>
         </Card>
