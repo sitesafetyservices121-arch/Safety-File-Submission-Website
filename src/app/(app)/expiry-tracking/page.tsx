@@ -3,20 +3,19 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CalendarCheck2, Search } from 'lucide-react';
+import { AlertTriangle, CalendarCheck2, Search, Clock, ListChecks, CheckCircle, ShieldAlert as ExpiredIcon } from 'lucide-react';
 import type { Employee, SafetyFile, UploadedDocument, UserRole } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-// Mock data - combine employee and document expiries
 interface ExpirableItem {
   id: string;
   name: string;
   type: 'Employee Certification' | 'Safety Document';
-  relatedTo: string; // Employee name or Project Name
-  relatedToId: string; // Employee ID or Safety File ID
+  relatedTo: string; 
+  relatedToId: string; 
   expiryDate: string;
   status: 'valid' | 'expiring_soon' | 'expired';
 }
@@ -24,24 +23,31 @@ interface ExpirableItem {
 const mockEmployees: Employee[] = [
   { id: 'emp001', name: 'John Doe', role: 'Site Supervisor', medicalCertificateExpiry: new Date(Date.now() + 1000*60*60*24*25).toISOString(), inductionExpiry: new Date(Date.now() + 1000*60*60*24*80).toISOString(), contractorId: 'C001' },
   { id: 'emp002', name: 'Alice Smith', role: 'Machine Operator', medicalCertificateExpiry: new Date(Date.now() - 1000*60*60*24*5).toISOString(), contractorId: 'C001' },
+  { id: 'emp003', name: 'Robert Miles', role: 'Crane Operator', inductionExpiry: new Date(Date.now() + 1000*60*60*24*150).toISOString(), contractorId: 'C002'},
 ];
 
 const mockSafetyFilesData: Partial<SafetyFile>[] = [
-    { id: 'sf001', projectName: 'Alpha Site Construction', uploadedDocuments: [
-        { id: 'ud003', requiredDocumentId: 'rd003', fileName: 'CraneOperatorCert.pdf', status: 'approved', expiryDate: new Date(Date.now() + 1000*60*60*24*15).toISOString(), uploadedAt: new Date().toISOString() } as UploadedDocument,
+    { id: 'sf001', projectName: 'Alpha Site Construction', contractorId: 'C001', uploadedDocuments: [
+        { id: 'ud003', requiredDocumentId: 'rd003', fileName: 'CraneOperatorCert_SF1.pdf', status: 'approved', expiryDate: new Date(Date.now() + 1000*60*60*24*15).toISOString(), uploadedAt: new Date().toISOString() } as UploadedDocument,
     ]},
-    { id: 'sf002', projectName: 'Beta Tower Maintenance', uploadedDocuments: [
-        { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'WorkPermit.pdf', status: 'approved', expiryDate: new Date(Date.now() - 1000*60*60*24*2).toISOString(), uploadedAt: new Date().toISOString() } as UploadedDocument,
+    { id: 'sf002', projectName: 'Beta Tower Maintenance', contractorId: 'C002', uploadedDocuments: [
+        { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'WorkPermit_SF2.pdf', status: 'approved', expiryDate: new Date(Date.now() - 1000*60*60*24*2).toISOString(), uploadedAt: new Date().toISOString() } as UploadedDocument,
+    ]},
+    { id: 'sf003', projectName: 'Gamma Pipeline Inspection', contractorId: 'C001', uploadedDocuments: [
+        { id: 'ud005', requiredDocumentId: 'rd005', fileName: 'HotWorkPermit_SF3.pdf', status: 'approved', expiryDate: new Date(Date.now() + 1000*60*60*24*45).toISOString(), uploadedAt: new Date().toISOString() } as UploadedDocument,
     ]},
 ];
 
-
-const processExpirableItems = (): ExpirableItem[] => {
+const processExpirableItems = (role: UserRole | null, contractorIdFilter?: string): ExpirableItem[] => {
   const items: ExpirableItem[] = [];
   const today = new Date();
   const thirtyDaysFromNow = new Date(new Date().setDate(today.getDate() + 30));
 
-  mockEmployees.forEach(emp => {
+  const employeesToProcess = role === 'contractor' && contractorIdFilter 
+    ? mockEmployees.filter(emp => emp.contractorId === contractorIdFilter)
+    : mockEmployees;
+
+  employeesToProcess.forEach(emp => {
     if (emp.medicalCertificateExpiry) {
       const expiry = new Date(emp.medicalCertificateExpiry);
       items.push({
@@ -59,8 +65,12 @@ const processExpirableItems = (): ExpirableItem[] => {
       });
     }
   });
+  
+  const safetyFilesToProcess = role === 'contractor' && contractorIdFilter
+    ? mockSafetyFilesData.filter(sf => sf.contractorId === contractorIdFilter)
+    : mockSafetyFilesData;
 
-  mockSafetyFilesData.forEach(sf => {
+  safetyFilesToProcess.forEach(sf => {
     sf.uploadedDocuments?.forEach(doc => {
       if (doc.expiryDate) {
         const expiry = new Date(doc.expiryDate);
@@ -83,7 +93,9 @@ export default function ExpiryTrackingPage() {
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    setExpirableItems(processExpirableItems());
+    // Mock contractor ID, in real app get from user session
+    const contractorId = role === 'contractor' ? 'C001' : undefined; 
+    setExpirableItems(processExpirableItems(role, contractorId));
   }, []);
   
   const filteredItems = expirableItems.filter(item => 
@@ -102,13 +114,63 @@ export default function ExpiryTrackingPage() {
   };
   
   const getLinkForItem = (item: ExpirableItem) => {
-    if (item.type === 'Employee Certification') return `/employees`; // Could link to specific employee if ID is used in path
+    if (item.type === 'Employee Certification') return `/employees`; 
     return `/safety-files/${item.relatedToId}`;
+  };
+
+  const summaryStats = {
+    total: filteredItems.length,
+    expired: filteredItems.filter(item => item.status === 'expired').length,
+    expiringSoon: filteredItems.filter(item => item.status === 'expiring_soon').length,
+    valid: filteredItems.filter(item => item.status === 'valid').length,
   };
 
   return (
     <div className="animate-in fade-in-50 duration-500">
       <PageHeader title="Expiry Tracking" description="Monitor upcoming and past expiry dates for documents and certifications." />
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+        <Card className="shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Tracked</CardTitle>
+            <ListChecks className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{summaryStats.total}</div>
+            <p className="text-xs text-muted-foreground">items with expiry dates</p>
+          </CardContent>
+        </Card>
+        <Card className="shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Expired</CardTitle>
+            <ExpiredIcon className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{summaryStats.expired}</div>
+            <p className="text-xs text-muted-foreground">items past expiry</p>
+          </CardContent>
+        </Card>
+        <Card className="shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Expiring Soon</CardTitle>
+            <Clock className="h-4 w-4 text-yellow-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{summaryStats.expiringSoon}</div>
+            <p className="text-xs text-muted-foreground">(within 30 days)</p>
+          </CardContent>
+        </Card>
+        <Card className="shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Valid</CardTitle>
+            <CheckCircle className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{summaryStats.valid}</div>
+            <p className="text-xs text-muted-foreground">items currently valid</p>
+          </CardContent>
+        </Card>
+      </div>
       
       <Card className="shadow-lg">
         <CardHeader>
@@ -123,7 +185,6 @@ export default function ExpiryTrackingPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            {/* Add filter options later if needed */}
           </div>
         </CardHeader>
         <CardContent>
