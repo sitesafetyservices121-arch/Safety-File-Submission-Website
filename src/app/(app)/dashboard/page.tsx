@@ -25,8 +25,8 @@ const mockDashboardData = {
   auditor: {
     filesToReview: 2, // This count should match the length of actionableFiles for consistency
     actionableFiles: [
-      { id: 'sf001', name: 'Alpha Site Construction', status: 'in-review', contractorName: 'BuildWell Ltd.' },
-      { id: 'sf003', name: 'Gamma Pipeline Inspection', status: 'requires-action', contractorName: 'SafePave Inc.' },
+      { id: 'sf001', name: 'Alpha Site Construction', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction' },
+      { id: 'sf003', name: 'Gamma Pipeline Inspection', status: 'requires-action', contractorName: 'SafePave Inc.', projectName: 'Gamma Pipeline Inspection' },
       // Add more mock files here if needed, but the UI will typically show a slice
     ] as Partial<SafetyFile>[],
     overdueFiles: 1,
@@ -281,8 +281,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-
-    
-
-    

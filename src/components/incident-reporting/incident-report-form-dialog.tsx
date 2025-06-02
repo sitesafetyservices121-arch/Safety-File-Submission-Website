@@ -72,15 +72,18 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
   });
 
   const isAuditorViewing = userRole === 'auditor' && !!incidentData;
-  const isContractorEditing = userRole === 'contractor' && !!incidentData && !['Resolved', 'Closed'].includes(incidentData.status);
-  const isReadOnly = isAuditorViewing || (userRole === 'contractor' && !!incidentData && !isContractorEditing);
+  const isContractorEditingNew = userRole === 'contractor' && !incidentData;
+  const isContractorEditingExisting = userRole === 'contractor' && !!incidentData && !['Resolved', 'Closed'].includes(incidentData.status);
+  
+  const isReadOnly = isAuditorViewing || (userRole === 'contractor' && !!incidentData && !isContractorEditingExisting);
 
 
   useEffect(() => {
     if (incidentData) {
       form.reset({
         type: incidentData.type,
-        occurrenceDate: parse(incidentData.occurrenceDate, 'yyyy-MM-dd', new Date(incidentData.occurrenceDate)), // ensure it's a Date object
+        // Ensure occurrenceDate is parsed as a Date object if it's a string
+        occurrenceDate: typeof incidentData.occurrenceDate === 'string' ? parse(incidentData.occurrenceDate, "yyyy-MM-dd", new Date()) : incidentData.occurrenceDate,
         occurrenceTime: incidentData.occurrenceTime,
         location: incidentData.location,
         description: incidentData.description,
@@ -113,8 +116,8 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
     onSave(dataToSave);
   }
   
-  const dialogTitle = incidentData ? (isReadOnly ? "View Incident Report" : "Edit Incident Report") : "Report New Incident";
-  const dialogDescription = incidentData ? (isReadOnly ? "Details of the reported incident." : "Update the incident details below.") : "Fill in the details of the incident, accident, or near miss.";
+  const dialogTitle = incidentData ? (isReadOnly && userRole !== 'auditor' ? "View Incident Report" : (userRole==='auditor' || isContractorEditingExisting) ? "Edit Incident Report" : "View Incident Report") : "Report New Incident";
+  const dialogDescription = incidentData ? (isReadOnly && userRole !== 'auditor' ? "Details of the reported incident." : (userRole==='auditor' || isContractorEditingExisting) ? "Update the incident details below." : "Details of the reported incident.") : "Fill in the details of the incident, accident, or near miss.";
 
 
   return (
@@ -236,14 +239,14 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
               )}
             />
             {/* Auditor specific fields */}
-            {userRole === 'auditor' && incidentData && (
+            {incidentData && (
               <FormField
                 control={form.control}
                 name="auditorRemarks"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Auditor Remarks</FormLabel>
-                    <FormControl><Textarea placeholder="Add any remarks or investigation notes..." {...field} rows={3} readOnly={userRole !== 'auditor'} /></FormControl> {/* Auditor can edit this */}
+                    <FormControl><Textarea placeholder="Add any remarks or investigation notes..." {...field} rows={3} readOnly={userRole !== 'auditor'} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -253,7 +256,7 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
 
             <DialogFooter className="pt-4">
               <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-              {!isReadOnly && <Button type="submit">{incidentData ? "Save Changes" : "Submit Report"}</Button>}
+              {((isContractorEditingNew || isContractorEditingExisting) || (userRole==='auditor' && !!incidentData)) && <Button type="submit">{incidentData ? "Save Changes" : "Submit Report"}</Button>}
             </DialogFooter>
           </form>
         </Form>

@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useEffect, useState }_ from 'react';
 import Link from 'next/link';
@@ -72,8 +73,11 @@ export default function EmployeesPage() {
     if (!dateString) return <Badge variant="outline">N/A</Badge>;
     const date = new Date(dateString);
     const today = new Date();
-    const thirtyDaysFromNow = new Date(today.setDate(today.getDate() + 30));
-    today.setDate(today.getDate() - 30); // Reset today for correct comparison
+    const thirtyDaysFromNow = new Date(new Date().setDate(today.getDate() + 30)); // Corrected: create new date object
+    today.setHours(0,0,0,0); // Normalize today
+    date.setHours(0,0,0,0); // Normalize date
+    thirtyDaysFromNow.setHours(0,0,0,0); // Normalize thirtyDaysFromNow
+
 
     if (date < today) return <Badge variant="destructive">Expired</Badge>;
     if (date < thirtyDaysFromNow) return <Badge variant="secondary" className="bg-yellow-500 text-black">Expires Soon</Badge>;

@@ -62,15 +62,17 @@ export default function IncidentReportingPage() {
     }
   };
   
-  const handleSaveIncident = (incidentData: IncidentReport) => {
+  const handleSaveIncident = (incidentData: Omit<IncidentReport, 'id' | 'reportedByContractorId' | 'reportedByContractorName' | 'reportedAt' | 'status'> & { id?: string }) => {
     const loggedInContractorId = 'C001'; // Mock
     const loggedInContractorName = 'BuildWell Ltd.'; // Mock
 
-    if(editingIncident) {
-      setIncidents(prev => prev.map(inc => inc.id === incidentData.id ? incidentData : inc));
+    if(editingIncident && incidentData.id) {
+      setIncidents(prev => prev.map(inc => 
+        inc.id === incidentData.id ? { ...inc, ...incidentData, occurrenceDate: incidentData.occurrenceDate, auditorRemarks: userRole === 'auditor' ? incidentData.auditorRemarks : inc.auditorRemarks } : inc
+      ));
     } else {
       const newIncident: IncidentReport = {
-        ...incidentData,
+        ...(incidentData as Omit<IncidentReport, 'id' | 'reportedByContractorId' | 'reportedByContractorName' | 'reportedAt' | 'status' | 'occurrenceDate'> & {occurrenceDate: string}),
         id: `inc${Date.now()}`,
         reportedByContractorId: loggedInContractorId,
         reportedByContractorName: loggedInContractorName,
