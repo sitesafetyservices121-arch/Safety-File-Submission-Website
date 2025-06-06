@@ -42,40 +42,78 @@ const mockSafetyFile: SafetyFile = {
   updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), // 2 days ago
 };
 
+interface TrackedDocumentWithStatus extends RequiredDocument {
+  uploadedFileName?: string;
+  expiryDisplayDate?: string;
+  expiryBadgeVariant?: "destructive" | "secondary" | "default";
+  expiryBadgeText?: string;
+  isUploaded: boolean;
+}
+
 export default function SafetyFileDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [safetyFile, setSafetyFile] = useState<SafetyFile | null>(null); 
+  const [trackedDocumentsWithStatus, setTrackedDocumentsWithStatus] = useState<TrackedDocumentWithStatus[]>([]);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    // Find the safety file from a larger mock list if you have one, or just use the single mock.
-    // For this example, we'll assume mockSafetyFile is the one we want if its ID matches.
-    // In a real app, this would be an API call: fetchSafetyFile(id).
     if (id === mockSafetyFile.id) {
         setSafetyFile(mockSafetyFile);
     } else {
-        // Handle case where file isn't found, e.g., redirect or show error
-        // For demo, we'll just use the mock if ID is generic, otherwise null
         if (id === 'sf002' || id === 'sf003' || id === 'sf004') { 
-          // Simulate loading other files with some status variations
           const otherFileStatus = id === 'sf002' ? 'approved' : id === 'sf003' ? 'requires-action' : 'pending';
            setSafetyFile({
             ...mockSafetyFile, 
             id: id, 
             projectName: `Project for ${id}`, 
             status: otherFileStatus,
-            // Adjust other fields as needed for different mock files
             uploadedDocuments: id === 'sf002' ? mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})) : mockSafetyFile.uploadedDocuments,
           });
         } else {
-            setSafetyFile(mockSafetyFile); // Default to sf001 for any other ID for demo
+            setSafetyFile(mockSafetyFile); 
         }
     }
   }, [id]);
+
+  useEffect(() => {
+    if (safetyFile) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const thirtyDaysFromNow = new Date();
+      thirtyDaysFromNow.setDate(today.getDate() + 30);
+      thirtyDaysFromNow.setHours(0, 0, 0, 0);
+
+      const processedDocs = safetyFile.requiredDocuments
+        .filter(d => d.expiryTracked)
+        .map(doc => {
+          const uploaded = safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === doc.id);
+          let status: TrackedDocumentWithStatus = { ...doc, isUploaded: !!uploaded, uploadedFileName: uploaded?.fileName };
+
+          if (uploaded && uploaded.expiryDate) {
+            const expiryDate = new Date(uploaded.expiryDate);
+            expiryDate.setHours(0,0,0,0);
+            status.expiryDisplayDate = expiryDate.toLocaleDateString();
+
+            if (expiryDate < today) {
+              status.expiryBadgeVariant = "destructive";
+              status.expiryBadgeText = "Expired: ";
+            } else if (expiryDate < thirtyDaysFromNow) {
+              status.expiryBadgeVariant = "secondary";
+              status.expiryBadgeText = "Expires Soon: ";
+            } else {
+              status.expiryBadgeVariant = "default";
+              status.expiryBadgeText = "Expires: ";
+            }
+          }
+          return status;
+        });
+      setTrackedDocumentsWithStatus(processedDocs);
+    }
+  }, [safetyFile]);
 
   if (!userRole || !safetyFile) {
     return <div className="flex h-full items-center justify-center"><p>Loading safety file details...</p></div>;
@@ -108,7 +146,6 @@ export default function SafetyFileDetailPage() {
 
 
   const handleDocumentUpload = (requiredDocId: string, file: File) => {
-    // console.log(`Uploading ${file.name} for ${requiredDocId}`); // Removed for deployment
     const newUploadedDoc: UploadedDocument = {
       id: `ud${Date.now()}`,
       requiredDocumentId: requiredDocId,
@@ -124,7 +161,6 @@ export default function SafetyFileDetailPage() {
   };
 
   const handleDocumentReview = (docId: string, newStatus: 'approved' | 'rejected', reason?: string) => {
-    // console.log(`Reviewing doc ${docId} to ${newStatus} ${reason ? `with reason: ${reason}` : ''}`); // Removed for deployment
      setSafetyFile(prev => prev ? ({
       ...prev,
       uploadedDocuments: prev.uploadedDocuments.map(doc => 
@@ -138,7 +174,7 @@ export default function SafetyFileDetailPage() {
       case 'approved': return 'default';
       case 'requires-action': return 'destructive';
       case 'pending': return 'outline';
-      default: return 'secondary'; // Covers 'in-review'
+      default: return 'secondary'; 
     }
   };
 
@@ -257,33 +293,32 @@ export default function SafetyFileDetailPage() {
                 <CardDescription>Monitor document expiry dates.</CardDescription>
             </CardHeader>
             <CardContent>
-                {safetyFile.requiredDocuments.filter(d => d.expiryTracked).length > 0 ? (
+                {trackedDocumentsWithStatus.length > 0 ? (
                     <ul className="space-y-2">
-                        {safetyFile.requiredDocuments.filter(d => d.expiryTracked).map(doc => {
-                            const uploaded = getDocumentStatus(doc.id);
-                            const expiryDate = uploaded?.expiryDate ? new Date(uploaded.expiryDate) : null;
-                            const isExpired = expiryDate && expiryDate < new Date();
-                            const isSoonToExpire = expiryDate && !isExpired && (expiryDate.getTime() - new Date().getTime()) < (30 * 24 * 60 * 60 * 1000); // 30 days
-
-                            return (
-                                <li key={doc.id} className="text-sm p-2 rounded-md bg-card-foreground/5">
-                                    <div className="flex justify-between items-center">
-                                      <span>{doc.name}</span>
-                                      {uploaded && expiryDate ? (
-                                        <Badge variant={isExpired ? "destructive" : isSoonToExpire ? "secondary" : "default"} className={isSoonToExpire ? "bg-yellow-500 text-black" : ""}>
-                                            {isExpired ? 'Expired: ' : isSoonToExpire ? 'Expires Soon: ' : 'Expires: '} 
-                                            {expiryDate.toLocaleDateString()}
-                                        </Badge>
-                                      ) : (
-                                        <Badge variant="outline">Not Set/Uploaded</Badge>
-                                      )}
-                                    </div>
-                                </li>
-                            );
-                        })}
+                        {trackedDocumentsWithStatus.map(doc => (
+                            <li key={doc.id} className="text-sm p-2 rounded-md bg-card-foreground/5">
+                                <div className="flex justify-between items-center">
+                                  <span>{doc.name}</span>
+                                  {doc.isUploaded && doc.expiryBadgeVariant && doc.expiryDisplayDate ? (
+                                    <Badge 
+                                      variant={doc.expiryBadgeVariant} 
+                                      className={doc.expiryBadgeVariant === "secondary" ? "bg-yellow-500 text-black" : ""}
+                                    >
+                                        {doc.expiryBadgeText} 
+                                        {doc.expiryDisplayDate}
+                                    </Badge>
+                                  ) : (
+                                    <Badge variant="outline">{doc.isUploaded ? 'Expiry Not Set' : 'Not Uploaded'}</Badge>
+                                  )}
+                                </div>
+                            </li>
+                        ))}
                     </ul>
                 ) : (
                     <p className="text-sm text-muted-foreground">No documents with tracked expiry dates for this file.</p>
+                )}
+                 {safetyFile.requiredDocuments.filter(d => d.expiryTracked).length === 0 && (
+                    <p className="text-sm text-muted-foreground">No documents are being tracked for expiry for this file type.</p>
                 )}
             </CardContent>
           </Card>
@@ -292,5 +327,7 @@ export default function SafetyFileDetailPage() {
     </div>
   );
 }
+
+    
 
     
