@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState }_ from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -12,16 +12,43 @@ import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
 import { EmployeeFormDialog } from '@/components/employees/employee-form-dialog';
 
-const mockEmployees: Employee[] = [
+const mockEmployeesRaw: Employee[] = [
   { id: 'emp001', name: 'John Doe', role: 'Site Supervisor', medicalCertificateExpiry: new Date(Date.now() + 1000*60*60*24*30).toISOString(), inductionExpiry: new Date(Date.now() + 1000*60*60*24*90).toISOString(), contractorId: 'C001' },
   { id: 'emp002', name: 'Alice Smith', role: 'Machine Operator', medicalCertificateExpiry: new Date(Date.now() - 1000*60*60*24*10).toISOString(), inductionExpiry: new Date(Date.now() + 1000*60*60*24*180).toISOString(), contractorId: 'C001' },
   { id: 'emp003', name: 'Robert Brown', role: 'Electrician', inductionExpiry: new Date(Date.now() + 1000*60*60*24*5).toISOString(), contractorId: 'C002' },
 ];
 
+type ExpiryStatusType = 'valid' | 'expired' | 'expiring_soon' | 'n/a';
+
+interface ProcessedEmployee extends Employee {
+  medicalCertificateStatus: ExpiryStatusType;
+  medicalCertificateDisplayDate?: string;
+  inductionStatus: ExpiryStatusType;
+  inductionDisplayDate?: string;
+}
+
+const calculateExpiryStatus = (dateString?: string): { status: ExpiryStatusType; displayDate?: string } => {
+  if (!dateString) return { status: 'n/a' };
+  const date = new Date(dateString);
+  const today = new Date();
+  const thirtyDaysFromNow = new Date();
+  thirtyDaysFromNow.setDate(today.getDate() + 30);
+
+  today.setHours(0, 0, 0, 0);
+  date.setHours(0, 0, 0, 0);
+  thirtyDaysFromNow.setHours(0, 0, 0, 0);
+
+  const displayDate = new Date(dateString).toLocaleDateString();
+
+  if (date < today) return { status: 'expired', displayDate };
+  if (date < thirtyDaysFromNow) return { status: 'expiring_soon', displayDate };
+  return { status: 'valid', displayDate };
+};
+
 
 export default function EmployeesPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
-  const [employees, setEmployees] = useState<Employee[]>(mockEmployees);
+  const [employees, setEmployees] = useState<ProcessedEmployee[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
@@ -30,13 +57,23 @@ export default function EmployeesPage() {
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    // Filter employees by contractor if user is a contractor
-    // For demo, assume C001 is the logged-in contractor
-    if (role === 'contractor') {
-      setEmployees(mockEmployees.filter(e => e.contractorId === 'C001'));
-    } else {
-      setEmployees(mockEmployees); // Auditors see all for now
-    }
+    
+    const employeesToProcess = role === 'contractor' 
+      ? mockEmployeesRaw.filter(e => e.contractorId === 'C001') // Demo: C001 is logged-in contractor
+      : mockEmployeesRaw;
+
+    const processed = employeesToProcess.map(emp => {
+      const medCertDetails = calculateExpiryStatus(emp.medicalCertificateExpiry);
+      const inductionDetails = calculateExpiryStatus(emp.inductionExpiry);
+      return {
+        ...emp,
+        medicalCertificateStatus: medCertDetails.status,
+        medicalCertificateDisplayDate: medCertDetails.displayDate,
+        inductionStatus: inductionDetails.status,
+        inductionDisplayDate: inductionDetails.displayDate,
+      };
+    });
+    setEmployees(processed);
   }, []);
   
   const filteredEmployees = employees.filter(emp => 
@@ -55,33 +92,37 @@ export default function EmployeesPage() {
   };
 
   const handleDeleteEmployee = (employeeId: string) => {
-    // TODO: Implement actual delete
     setEmployees(prev => prev.filter(emp => emp.id !== employeeId));
-    // console.log("Delete employee:", employeeId); // Removed for deployment
   };
   
   const handleSaveEmployee = (employeeData: Employee) => {
+    // Recalculate statuses when saving
+    const medCertDetails = calculateExpiryStatus(employeeData.medicalCertificateExpiry);
+    const inductionDetails = calculateExpiryStatus(employeeData.inductionExpiry);
+    const processedNewData: ProcessedEmployee = {
+      ...employeeData,
+      medicalCertificateStatus: medCertDetails.status,
+      medicalCertificateDisplayDate: medCertDetails.displayDate,
+      inductionStatus: inductionDetails.status,
+      inductionDisplayDate: inductionDetails.displayDate,
+    };
+
     if(editingEmployee) {
-      setEmployees(prev => prev.map(emp => emp.id === employeeData.id ? employeeData : emp));
+      setEmployees(prev => prev.map(emp => emp.id === processedNewData.id ? processedNewData : emp));
     } else {
-      setEmployees(prev => [...prev, {...employeeData, id: `emp${Date.now()}`}]);
+      setEmployees(prev => [...prev, {...processedNewData, id: `emp${Date.now()}`}]);
     }
     setIsFormOpen(false);
   };
 
-  const getExpiryBadge = (dateString?: string) => {
-    if (!dateString) return <Badge variant="outline">N/A</Badge>;
-    const date = new Date(dateString);
-    const today = new Date();
-    const thirtyDaysFromNow = new Date(new Date().setDate(today.getDate() + 30)); // Corrected: create new date object
-    today.setHours(0,0,0,0); // Normalize today
-    date.setHours(0,0,0,0); // Normalize date
-    thirtyDaysFromNow.setHours(0,0,0,0); // Normalize thirtyDaysFromNow
-
-
-    if (date < today) return <Badge variant="destructive">Expired</Badge>;
-    if (date < thirtyDaysFromNow) return <Badge variant="secondary" className="bg-yellow-500 text-black">Expires Soon</Badge>;
-    return <Badge variant="default" className="bg-green-600 text-white">Valid</Badge>;
+  const getExpiryBadge = (status: ExpiryStatusType) => {
+    switch (status) {
+      case 'n/a': return <Badge variant="outline">N/A</Badge>;
+      case 'expired': return <Badge variant="destructive">Expired</Badge>;
+      case 'expiring_soon': return <Badge variant="secondary" className="bg-yellow-500 text-black">Expires Soon</Badge>;
+      case 'valid': return <Badge variant="default" className="bg-green-600 text-white">Valid</Badge>;
+      default: return <Badge variant="outline">Unknown</Badge>;
+    }
   };
 
   const pageActions = (
@@ -130,8 +171,8 @@ export default function EmployeesPage() {
                 <TableRow key={emp.id}>
                   <TableCell className="font-medium">{emp.name}</TableCell>
                   <TableCell>{emp.role}</TableCell>
-                  <TableCell>{getExpiryBadge(emp.medicalCertificateExpiry)} {emp.medicalCertificateExpiry ? new Date(emp.medicalCertificateExpiry).toLocaleDateString() : ''}</TableCell>
-                  <TableCell>{getExpiryBadge(emp.inductionExpiry)} {emp.inductionExpiry ? new Date(emp.inductionExpiry).toLocaleDateString() : ''}</TableCell>
+                  <TableCell>{getExpiryBadge(emp.medicalCertificateStatus)} {emp.medicalCertificateDisplayDate || ''}</TableCell>
+                  <TableCell>{getExpiryBadge(emp.inductionStatus)} {emp.inductionDisplayDate || ''}</TableCell>
                   {userRole === 'auditor' && <TableCell>{emp.contractorId}</TableCell>}
                   <TableCell className="text-right">
                     {userRole === 'contractor' && emp.contractorId === 'C001' && ( // Assuming C001 is current contractor
@@ -168,3 +209,5 @@ export default function EmployeesPage() {
     </div>
   );
 }
+
+    
