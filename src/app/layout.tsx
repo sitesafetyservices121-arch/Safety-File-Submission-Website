@@ -7,6 +7,21 @@ import { Providers } from './providers';
 export const metadata: Metadata = {
   title: 'RAK-efile.online - Safety File Management',
   description: 'Manage and audit safety files efficiently with RAK-efile.online, your RAK-Safety Support Services portal.',
+  keywords: [
+    'site safety files',
+    'CEOs',
+    'managers',
+    'OHS Act',
+    'safety file',
+    'construction safety',
+    'safety officers',
+    'RAK-Safety',
+    'RAK-efile.online',
+    'document management',
+    'auditing',
+    'compliance',
+    'health and safety',
+  ],
 };
 
 export default function RootLayout({
