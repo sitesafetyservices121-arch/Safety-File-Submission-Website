@@ -6,7 +6,7 @@ import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: 'RAK-efile.online - Safety File Management',
-  description: 'Manage and audit safety files efficiently with RAK-efile.online, your RAK-Safety Support Services portal.',
+  description: 'Efficiently manage and audit site safety files and ensure construction safety compliance with RAK-efile.online. The leading portal for safety officers, managers, and CEOs for OHS Act adherence, document management, and comprehensive health and safety protocols.',
   keywords: [
     'site safety files',
     'CEOs',

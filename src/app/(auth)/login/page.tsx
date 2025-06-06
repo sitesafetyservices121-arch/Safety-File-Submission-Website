@@ -14,7 +14,7 @@ export default function LoginPage() {
         </div>
         <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to RAK-efile.online.
+          Sign in to RAK-efile.online to manage your safety files, construction safety documentation, and ensure OHS compliance.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
