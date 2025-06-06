@@ -14,6 +14,7 @@ import {
   type ChartConfig
 } from "@/components/ui/chart";
 import { Badge } from '@/components/ui/badge';
+import { GuidedTourWelcome } from '@/components/common/guided-tour-welcome'; // Import the tour component
 
 // Mock data - replace with actual data fetching
 const mockDashboardData = {
@@ -43,11 +44,28 @@ const contractorChartConfig = {
 
 export default function DashboardPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role || 'contractor'); // Default to contractor if no role found
+
+    if (role) {
+      const tourSeenKey = `hasSeenTour_${role}`;
+      if (!localStorage.getItem(tourSeenKey)) {
+        setShowTour(true);
+      }
+    }
   }, []);
+  
+  const handleDismissTour = () => {
+    if (userRole) {
+      const tourSeenKey = `hasSeenTour_${userRole}`;
+      localStorage.setItem(tourSeenKey, 'true');
+    }
+    setShowTour(false);
+  };
+
 
   if (!userRole) {
     return <div className="flex h-full items-center justify-center"><p>Loading dashboard...</p></div>;
@@ -84,6 +102,7 @@ export default function DashboardPage() {
 
   return (
     <div className="animate-in fade-in-50 duration-500">
+      {userRole && <GuidedTourWelcome isOpen={showTour} onDismiss={handleDismissTour} userRole={userRole} />}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
         <h1 className="text-3xl font-headline font-semibold tracking-tight">Dashboard</h1>
         {userRole === 'auditor' && (

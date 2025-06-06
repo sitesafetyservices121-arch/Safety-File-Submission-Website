@@ -1,6 +1,8 @@
 import { LoginForm } from '@/components/auth/login-form';
 import { Logo } from '@/components/common/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Info } from 'lucide-react';
 
 export default function LoginPage() {
   return (
@@ -11,10 +13,28 @@ export default function LoginPage() {
         </div>
         <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to access RAK-Safety Support Services.
+          Sign in to explore RAK-Safety Support Services.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-6">
+        <Alert className="bg-primary/5 border-primary/20">
+          <Info className="h-4 w-4 !text-primary" />
+          <AlertTitle className="text-primary font-semibold">Showcase Login Details</AlertTitle>
+          <AlertDescription className="text-sm">
+            <p className="mb-1"><strong>Contractor Role:</strong></p>
+            <ul className="list-disc list-inside text-xs pl-2">
+              <li>Email: <code className="bg-muted px-1 rounded">contractor@example.com</code></li>
+              <li>Password: <code className="bg-muted px-1 rounded">password</code></li>
+              <li>Select "Contractor" role below.</li>
+            </ul>
+            <p className="mt-2 mb-1"><strong>Auditor Role:</strong></p>
+            <ul className="list-disc list-inside text-xs pl-2">
+              <li>Email: <code className="bg-muted px-1 rounded">auditor@example.com</code></li>
+              <li>Password: <code className="bg-muted px-1 rounded">password</code></li>
+              <li>Select "Auditor" role below.</li>
+            </ul>
+          </AlertDescription>
+        </Alert>
         <LoginForm />
       </CardContent>
     </Card>
