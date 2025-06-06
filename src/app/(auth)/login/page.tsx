@@ -1,3 +1,4 @@
+
 import { LoginForm } from '@/components/auth/login-form';
 import { Logo } from '@/components/common/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +14,7 @@ export default function LoginPage() {
         </div>
         <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to explore RAK-Safety Support Services.
+          Sign in to RAK-efile.online.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

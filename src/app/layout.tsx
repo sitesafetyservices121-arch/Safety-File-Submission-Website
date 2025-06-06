@@ -1,11 +1,12 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'RAK-Safety Support Services',
-  description: 'Manage and audit safety files efficiently with RAK-Safety Support Services.',
+  title: 'RAK-efile.online - Safety File Management',
+  description: 'Manage and audit safety files efficiently with RAK-efile.online, your RAK-Safety Support Services portal.',
 };
 
 export default function RootLayout({
