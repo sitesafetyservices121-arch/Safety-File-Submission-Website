@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,7 +43,7 @@ export function LoginForm() {
 
   // Mock login handler
   function onSubmit(values: LoginFormValues) {
-    console.log("Login attempt:", values);
+    // console.log("Login attempt:", values); // Removed for deployment
     // Here you would typically call an authentication API
     // For now, we'll just redirect to the dashboard
     // In a real app, you'd set some auth state (e.g., context, cookie)

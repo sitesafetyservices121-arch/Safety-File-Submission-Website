@@ -57,7 +57,7 @@ export default function EmployeesPage() {
   const handleDeleteEmployee = (employeeId: string) => {
     // TODO: Implement actual delete
     setEmployees(prev => prev.filter(emp => emp.id !== employeeId));
-    console.log("Delete employee:", employeeId);
+    // console.log("Delete employee:", employeeId); // Removed for deployment
   };
   
   const handleSaveEmployee = (employeeData: Employee) => {

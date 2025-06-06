@@ -108,7 +108,7 @@ export default function SafetyFileDetailPage() {
 
 
   const handleDocumentUpload = (requiredDocId: string, file: File) => {
-    console.log(`Uploading ${file.name} for ${requiredDocId}`);
+    // console.log(`Uploading ${file.name} for ${requiredDocId}`); // Removed for deployment
     const newUploadedDoc: UploadedDocument = {
       id: `ud${Date.now()}`,
       requiredDocumentId: requiredDocId,
@@ -124,7 +124,7 @@ export default function SafetyFileDetailPage() {
   };
 
   const handleDocumentReview = (docId: string, newStatus: 'approved' | 'rejected', reason?: string) => {
-    console.log(`Reviewing doc ${docId} to ${newStatus} ${reason ? `with reason: ${reason}` : ''}`);
+    // console.log(`Reviewing doc ${docId} to ${newStatus} ${reason ? `with reason: ${reason}` : ''}`); // Removed for deployment
      setSafetyFile(prev => prev ? ({
       ...prev,
       uploadedDocuments: prev.uploadedDocuments.map(doc => 

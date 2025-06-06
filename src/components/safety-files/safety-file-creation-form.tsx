@@ -111,7 +111,7 @@ export function SafetyFileCreationForm() {
   );
 
   function onSubmit(values: SafetyFileFormValues) {
-    console.log("Safety File Created:", values);
+    // console.log("Safety File Created:", values); // Removed for deployment
     toast({
       title: "Safety File Created",
       description: `Safety file for project "${values.projectName}" has been successfully created.`,
