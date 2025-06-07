@@ -79,6 +79,7 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "Notification of construction work (CR Annexure 2)",
   "Application for construction work permit (CR Annexure 1)",
   "Method Statement",
+  "Site establishment meeting [CM04]",
   "Daily working file compliances",
   "Toolbox talks",
   "Daily task specific HIRA",
@@ -90,3 +91,5 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "30 Days Audit",
   "Less than 30 days audit"
 ].filter(name => name && name.trim() !== "");
+
+    
