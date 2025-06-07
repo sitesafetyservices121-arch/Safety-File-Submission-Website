@@ -105,7 +105,7 @@ export interface IncidentReport {
 }
 
 // AI Audit Output Type
-import type { z } from 'genkit';
+import { z } from 'zod'; // Import Zod
 import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file';
 
 export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
@@ -144,3 +144,4 @@ export interface AnalyzeIncidentTextFlowOutput {
   suggestedSeverity: IncidentSeverity;
   justification: string;
 }
+
