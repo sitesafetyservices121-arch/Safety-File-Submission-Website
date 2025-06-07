@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -11,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, UserCircle, Settings } from "lucide-react";
+import { LogOut, UserCircle, Settings, Building } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import type { User } from '@/types';
 
@@ -24,13 +25,15 @@ export function UserAvatarDropdown({ user, className }: UserAvatarDropdownProps)
   const router = useRouter();
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole'); // Clear demo role
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userDepartmentId');
+    localStorage.removeItem('userDepartmentName');
     router.push('/login');
   };
 
   const getInitials = (name: string) => {
-    return name
-      .split(' ')
+    const nameParts = name.replace(/\s*\(.*?\)\s*/g, '').split(' '); // Remove text in parentheses like (Auditor)
+    return nameParts
       .map((n) => n[0])
       .join('')
       .toUpperCase();
@@ -45,9 +48,14 @@ export function UserAvatarDropdown({ user, className }: UserAvatarDropdownProps)
               <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="profile avatar" />
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
-            <div className="group-data-[collapsible=icon]:hidden">
+            <div className="group-data-[collapsible=icon]:hidden text-left">
               <p className="text-sm font-medium leading-none text-sidebar-foreground">{user.name}</p>
               <p className="text-xs leading-none text-sidebar-foreground/70">{user.email}</p>
+              {user.departmentName && (
+                <p className="text-xs leading-none text-sidebar-foreground/70 mt-0.5 flex items-center">
+                  <Building className="mr-1 h-3 w-3" /> {user.departmentName}
+                </p>
+              )}
             </div>
           </Button>
         </DropdownMenuTrigger>
@@ -58,6 +66,11 @@ export function UserAvatarDropdown({ user, className }: UserAvatarDropdownProps)
               <p className="text-xs leading-none text-muted-foreground">
                 {user.email}
               </p>
+              {user.departmentName && (
+                 <p className="text-xs leading-none text-muted-foreground pt-1">
+                  Dept: {user.departmentName}
+                </p>
+              )}
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

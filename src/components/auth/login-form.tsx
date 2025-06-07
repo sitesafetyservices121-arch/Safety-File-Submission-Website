@@ -41,13 +41,27 @@ export function LoginForm() {
     },
   });
 
-  // Mock login handler
   function onSubmit(values: LoginFormValues) {
-    // console.log("Login attempt:", values); // Removed for deployment
-    // Here you would typically call an authentication API
-    // For now, we'll just redirect to the dashboard
-    // In a real app, you'd set some auth state (e.g., context, cookie)
-    localStorage.setItem('userRole', values.role); // Simple role persistence for demo
+    localStorage.setItem('userRole', values.role);
+    
+    // Simulate departmental assignment for contractors
+    if (values.role === 'contractor') {
+      if (values.email.toLowerCase() === 'contractor-deptb@example.com') {
+        localStorage.setItem('userDepartmentId', 'DEPT_B');
+        localStorage.setItem('userDepartmentName', 'Mechanical Department');
+      } else if (values.email.toLowerCase() === 'contractor@example.com') {
+        localStorage.setItem('userDepartmentId', 'DEPT_A');
+        localStorage.setItem('userDepartmentName', 'Civils Department');
+      } else {
+        // Default or for other contractor emails not explicitly defined for demo
+        localStorage.removeItem('userDepartmentId');
+        localStorage.removeItem('userDepartmentName');
+      }
+    } else {
+      localStorage.removeItem('userDepartmentId');
+      localStorage.removeItem('userDepartmentName');
+    }
+    
     router.push("/dashboard");
   }
 

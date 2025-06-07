@@ -17,22 +17,28 @@ export default function LoginPage() {
           Sign in to RAK-efile.online to manage your safety files, construction safety documentation, and ensure OHS compliance.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6 p-4 sm:p-6">
+      <CardContent className="space-y-6 p-6">
         <Alert className="bg-primary/5 border-primary/20">
           <Info className="h-4 w-4 !text-primary" />
           <AlertTitle className="text-primary font-semibold">Showcase Login Details</AlertTitle>
           <AlertDescription className="text-sm">
-            <p className="mb-1"><strong>Contractor Role:</strong></p>
+            <p className="mb-1"><strong>Contractor (Civils Dept.):</strong></p>
             <ul className="list-disc list-inside text-xs pl-2">
               <li>Email: <code className="bg-muted px-1 rounded">contractor@example.com</code></li>
               <li>Password: <code className="bg-muted px-1 rounded">password</code></li>
-              <li>Select "Contractor" role below.</li>
+              <li>Select "Contractor" role. (Sees Civils Dept. files)</li>
+            </ul>
+             <p className="mt-2 mb-1"><strong>Contractor (Mechanical Dept.):</strong></p>
+            <ul className="list-disc list-inside text-xs pl-2">
+              <li>Email: <code className="bg-muted px-1 rounded">contractor-deptB@example.com</code></li>
+              <li>Password: <code className="bg-muted px-1 rounded">password</code></li>
+              <li>Select "Contractor" role. (Sees Mechanical Dept. files)</li>
             </ul>
             <p className="mt-2 mb-1"><strong>Auditor Role:</strong></p>
             <ul className="list-disc list-inside text-xs pl-2">
               <li>Email: <code className="bg-muted px-1 rounded">auditor@example.com</code></li>
               <li>Password: <code className="bg-muted px-1 rounded">password</code></li>
-              <li>Select "Auditor" role below.</li>
+              <li>Select "Auditor" role. (Sees all files)</li>
             </ul>
           </AlertDescription>
         </Alert>

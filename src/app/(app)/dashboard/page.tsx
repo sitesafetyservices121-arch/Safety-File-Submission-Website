@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon, ClipboardEdit, List } from "lucide-react";
+import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon, ClipboardEdit, List, Building } from "lucide-react";
 import Link from "next/link";
-import type { UserRole, SafetyFile } from '@/types'; // Added SafetyFile
+import type { UserRole, SafetyFile } from '@/types';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   ChartContainer,
@@ -14,21 +14,22 @@ import {
   type ChartConfig
 } from "@/components/ui/chart";
 import { Badge } from '@/components/ui/badge';
-import { GuidedTourWelcome } from '@/components/common/guided-tour-welcome'; // Import the tour component
+import { GuidedTourWelcome } from '@/components/common/guided-tour-welcome';
 
-// Mock data - replace with actual data fetching
 const mockDashboardData = {
   contractor: {
-    pendingActions: 3,
+    pendingActions: 3, // These will be generic counts for now
     approvedFiles: 5,
     upcomingExpiries: 2,
+    // For departmental view, specific files are filtered on Safety Files page.
+    // Dashboard provides high-level summary.
   },
   auditor: {
-    filesToReview: 2, // This count should match the length of actionableFiles for consistency
+    filesToReview: 2, 
     actionableFiles: [
-      { id: 'sf001', name: 'Alpha Site Construction', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction' },
-      { id: 'sf003', name: 'Gamma Pipeline Inspection', status: 'requires-action', contractorName: 'SafePave Inc.', projectName: 'Gamma Pipeline Inspection' },
-      // Add more mock files here if needed, but the UI will typically show a slice
+      { id: 'sf001', name: 'Alpha Site Construction (Civils)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction (Civils)', departmentId: 'DEPT_A' },
+      { id: 'sf003', name: 'Gamma Pipeline Inspection (Civils)', status: 'requires-action', contractorName: 'BuildWell Ltd.', projectName: 'Gamma Pipeline Inspection (Civils)', departmentId: 'DEPT_A' },
+      { id: 'sf005', name: 'Omega Reactor Piping (Mechanical)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Omega Reactor Piping (Mechanical)', departmentId: 'DEPT_B' },
     ] as Partial<SafetyFile>[],
     overdueFiles: 1,
     totalContractors: 15,
@@ -36,19 +37,33 @@ const mockDashboardData = {
 };
 
 const contractorChartConfig = {
-  pending: { label: "Pending Actions", color: "hsl(var(--chart-4))" }, // Yellow
-  approved: { label: "Approved Files", color: "hsl(var(--chart-2))" }, // Green
-  expiring: { label: "Upcoming Expiries", color: "hsl(var(--chart-1))" }, // Orange
+  pending: { label: "Pending Actions", color: "hsl(var(--chart-4))" }, 
+  approved: { label: "Approved Files", color: "hsl(var(--chart-2))" }, 
+  expiring: { label: "Upcoming Expiries", color: "hsl(var(--chart-1))" }, 
 } satisfies ChartConfig;
 
 
 export default function DashboardPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [userDepartmentName, setUserDepartmentName] = useState<string | null>(null);
+  const [userDepartmentId, setUserDepartmentId] = useState<string | null>(null);
   const [showTour, setShowTour] = useState(false);
+  const [dashboardTitle, setDashboardTitle] = useState("Dashboard");
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
-    setUserRole(role || 'contractor'); // Default to contractor if no role found
+    const deptName = localStorage.getItem('userDepartmentName');
+    const deptId = localStorage.getItem('userDepartmentId');
+
+    setUserRole(role || 'contractor'); 
+    setUserDepartmentName(deptName);
+    setUserDepartmentId(deptId);
+
+    if (role === 'contractor' && deptName) {
+      setDashboardTitle(`Department Dashboard: ${deptName}`);
+    } else {
+      setDashboardTitle("Dashboard");
+    }
 
     if (role) {
       const tourSeenKey = `hasSeenTour_${role}`;
@@ -72,6 +87,19 @@ export default function DashboardPage() {
   }
 
   const data = userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor;
+
+  // Filter actionable files for contractors based on their department
+  let actionableFilesForDisplay: Partial<SafetyFile>[] = [];
+  if (userRole === 'contractor' && userDepartmentId) {
+    // For contractors, we'll show files matching their department from the auditor's actionable list for demo
+    actionableFilesForDisplay = mockDashboardData.auditor.actionableFiles.filter(
+      file => file.contractorId === 'C001' && file.departmentId === userDepartmentId
+    );
+  } else if (userRole === 'auditor') {
+    actionableFilesForDisplay = mockDashboardData.auditor.actionableFiles;
+  }
+   const filesToReviewCount = userRole === 'contractor' ? actionableFilesForDisplay.length : data.filesToReview;
+
 
   const contractorChartData = [
     { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
@@ -104,7 +132,7 @@ export default function DashboardPage() {
     <div className="animate-in fade-in-50 duration-500">
       {userRole && <GuidedTourWelcome isOpen={showTour} onDismiss={handleDismissTour} userRole={userRole} />}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-        <h1 className="text-3xl font-headline font-semibold tracking-tight">Dashboard</h1>
+        <h1 className="text-3xl font-headline font-semibold tracking-tight">{dashboardTitle}</h1>
         {userRole === 'auditor' && (
           <Button asChild className="mt-4 sm:mt-0">
             <Link href="/safety-files/create">
@@ -122,8 +150,44 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Contractor View */}
         {userRole === 'contractor' && (
           <>
+             <Card className="shadow-lg hover:shadow-primary/20 transition-shadow md:col-span-2 lg:col-span-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  {userDepartmentName ? `${userDepartmentName} Files to Review` : "Files to Review"}
+                </CardTitle>
+                <List className="h-5 w-5 text-primary" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold mb-2">{filesToReviewCount}</div>
+                {(actionableFilesForDisplay && actionableFilesForDisplay.length > 0) ? (
+                  <>
+                    <ul className="space-y-2 text-sm">
+                      {actionableFilesForDisplay.slice(0, 3).map(file => (
+                        <li key={file.id} className="p-2 rounded-md bg-muted/50 hover:bg-muted">
+                          <Link href={`/safety-files/${file.id}`} className="block">
+                            <div className="font-medium text-foreground group-hover:text-primary transition-colors">{file.projectName || 'Unnamed Project'}</div>
+                            <Badge variant={getFileStatusBadgeVariant(file.status)} className="capitalize text-xs px-1.5 py-0.5 h-auto mt-1">
+                              <FileStatusIcon status={file.status} />
+                              {file.status?.replace('-', ' ') || 'Unknown'}
+                            </Badge>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {actionableFilesForDisplay.length > 3 && (
+                       <Button variant="link" asChild className="mt-2 px-0 text-primary">
+                         <Link href="/safety-files">View all department files...</Link>
+                       </Button>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No files currently awaiting your review in this department.</p>
+                )}
+              </CardContent>
+            </Card>
             <Card className="shadow-lg hover:shadow-primary/20 transition-shadow">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pending Actions</CardTitle>
@@ -157,6 +221,7 @@ export default function DashboardPage() {
           </>
         )}
 
+        {/* Auditor View */}
         {userRole === 'auditor' && (
           <>
             <Card className="shadow-lg hover:shadow-primary/20 transition-shadow md:col-span-2 lg:col-span-1">
@@ -222,7 +287,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center">
               <PieChartIcon className="mr-2 h-5 w-5 text-primary" />
-              Compliance Overview
+              Compliance Overview {userDepartmentName ? `for ${userDepartmentName}` : ''}
             </CardTitle>
             <CardDescription>Visual summary of your safety file statuses.</CardDescription>
           </CardHeader>
@@ -285,7 +350,7 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-sm font-medium">
-                  { userRole === 'contractor' ? `Document XYZ.pdf for Project Alpha ${i % 2 === 0 ? 'approved' : 'submitted'}.` : `New submission for Project Beta by Contractor Inc.` }
+                  { userRole === 'contractor' ? `Document XYZ.pdf for Project Alpha (Dept: ${userDepartmentName || 'General'}) ${i % 2 === 0 ? 'approved' : 'submitted'}.` : `New submission for Project Beta by Contractor Inc.` }
                 </p>
                 <p className="text-xs text-muted-foreground">2 hours ago</p>
               </div>

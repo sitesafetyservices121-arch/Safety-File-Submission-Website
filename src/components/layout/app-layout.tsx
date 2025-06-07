@@ -14,38 +14,45 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole | null;
+    const departmentId = localStorage.getItem('userDepartmentId');
+    const departmentName = localStorage.getItem('userDepartmentName');
     setUserRole(role);
 
     if (role) {
+      const baseUser: Pick<User, 'id' | 'name' | 'email' | 'role' | 'avatarUrl'> = {
+        id: '', name: '', email: '', role, avatarUrl: `https://placehold.co/100x100.png`,
+      };
+
       if (role === 'contractor') {
+        baseUser.id = departmentId === 'DEPT_B' ? 'contractor02-deptB' : 'contractor01-deptA';
+        baseUser.email = departmentId === 'DEPT_B' ? 'contractor-deptB@example.com' : 'contractor@example.com';
+        baseUser.name = departmentId === 'DEPT_B' ? 'Alice (Mech Dept)' : 'John (Civils Dept)';
         setCurrentUser({
-          id: 'contractor01',
-          name: 'John (Contractor)', // Updated for consistency
-          email: 'contractor@example.com',
-          avatarUrl: `https://placehold.co/100x100.png`,
-          role: 'contractor',
+          ...baseUser,
+          departmentId: departmentId || undefined,
+          departmentName: departmentName || undefined,
         });
       } else if (role === 'auditor') {
         setCurrentUser({
+          ...baseUser,
           id: 'auditor01',
-          name: 'Jane (Auditor)', // Updated for consistency
+          name: 'Jane Smith (Auditor)',
           email: 'auditor@example.com',
-          avatarUrl: `https://placehold.co/100x100.png`,
-          role: 'auditor',
         });
-      } else {
-         setCurrentUser({ // Fallback for other roles or generic user
-          id: 'user00',
+      } else { // Fallback for other roles or generic user
+         setCurrentUser({ 
+          ...baseUser,
+          id: 'admin00',
           name: 'Admin User',
           email: 'admin@example.com',
-          avatarUrl: `https://placehold.co/100x100.png`,
-          role: role || 'admin', 
         });
       }
     }
   }, []);
 
   if (!userRole || !currentUser) {
+    // This check might be too brief; consider a more robust loading state if actual async data fetching occurs.
+    // For now, with localStorage, it's usually very fast.
     return <div className="flex min-h-screen items-center justify-center"><p>Loading user data...</p></div>;
   }
 
@@ -53,9 +60,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <SidebarProvider defaultOpen>
       <Sidebar collapsible="icon">
         <SidebarHeader className="p-2 flex items-center justify-between">
-          {/* Logo visible when sidebar is expanded */}
           <Logo className="group-data-[collapsible=icon]:hidden" />
-          {/* Sidebar trigger for mobile view, hidden on md+ screens or when sidebar is icon-only */}
           <div className="block group-data-[collapsible=icon]:hidden md:hidden">
             <SidebarTrigger />
           </div>

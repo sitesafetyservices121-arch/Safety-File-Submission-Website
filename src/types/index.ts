@@ -7,6 +7,8 @@ export interface User {
   name: string;
   role: UserRole;
   avatarUrl?: string;
+  departmentId?: string;
+  departmentName?: string;
 }
 
 export interface Project {
@@ -52,6 +54,7 @@ export interface SafetyFile {
   contractorName: string;
   auditorName?: string;
   complianceScore?: number; 
+  departmentId?: string; // For contractor company departments
 }
 
 export interface Employee {

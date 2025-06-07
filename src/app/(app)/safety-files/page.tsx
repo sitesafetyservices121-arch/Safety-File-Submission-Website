@@ -21,10 +21,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const mockSafetyFilesAll: SafetyFile[] = [
-  { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.', complianceScore: 75 },
+  { id: 'sf001', projectId: 'P001', contractorId: 'C001', departmentId: 'DEPT_A', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction (Civils)', contractorName: 'BuildWell Ltd.', complianceScore: 75 },
   { id: 'sf002', projectId: 'P002', contractorId: 'C002', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Beta Tower Maintenance', contractorName: 'SafeFix Solutions', complianceScore: 95 },
-  { id: 'sf003', projectId: 'P003', contractorId: 'C001', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection', contractorName: 'BuildWell Ltd.', complianceScore: 40 },
+  { id: 'sf003', projectId: 'P003', contractorId: 'C001', departmentId: 'DEPT_A', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection (Civils)', contractorName: 'BuildWell Ltd.', complianceScore: 40 },
   { id: 'sf004', projectId: 'P004', contractorId: 'C003', auditorId: 'A002', status: 'pending', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Delta Site Prep', contractorName: 'QuickStart Construction', complianceScore: 10 },
+  { id: 'sf005', projectId: 'P005', contractorId: 'C001', departmentId: 'DEPT_B', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Omega Reactor Piping (Mechanical)', contractorName: 'BuildWell Ltd.', complianceScore: 60 },
+  { id: 'sf006', projectId: 'P006', contractorId: 'C001', departmentId: 'DEPT_B', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Sigma Valve Replacement (Mechanical)', contractorName: 'BuildWell Ltd.', complianceScore: 92 },
 ].map(sf => ({
   ...sf,
   projectName: sf.projectName || `Project ${sf.projectId}`,
@@ -49,13 +51,21 @@ export default function SafetyFilesPage() {
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
+    const departmentId = localStorage.getItem('userDepartmentId');
     setUserRole(role);
 
     const demoContractorId = 'C001'; 
 
     if (role === 'contractor') {
-      setDisplayableFiles(mockSafetyFilesAll.filter(file => file.contractorId === demoContractorId));
+      // Filter by contractorId first
+      let contractorFiles = mockSafetyFilesAll.filter(file => file.contractorId === demoContractorId);
+      // If departmentId exists for the logged-in user, further filter by department
+      if (departmentId) {
+        contractorFiles = contractorFiles.filter(file => file.departmentId === departmentId);
+      }
+      setDisplayableFiles(contractorFiles);
     } else { 
+      // Auditors and other roles see all files
       setDisplayableFiles(mockSafetyFilesAll);
     }
   }, []);
@@ -72,9 +82,9 @@ export default function SafetyFilesPage() {
 
   const getComplianceScoreVariant = (score?: number): "default" | "secondary" | "destructive" | "outline" => {
     if (typeof score === 'undefined') return 'outline';
-    if (score >= 90) return 'default'; // Typically green for 'default' in dark themes
-    if (score >= 70) return 'secondary'; // Typically yellow/orange for 'secondary'
-    return 'destructive'; // Red for low scores
+    if (score >= 90) return 'default'; 
+    if (score >= 70) return 'secondary'; 
+    return 'destructive'; 
   };
 
   const FileStatusIcon = ({ status }: { status: SafetyFile['status'] }) => {
@@ -89,7 +99,8 @@ export default function SafetyFilesPage() {
   
   const filteredFiles = displayableFiles.filter(file => {
     const matchesSearch = file.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          file.contractorName.toLowerCase().includes(searchTerm.toLowerCase());
+                          file.contractorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (file.departmentId && file.departmentId.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = filterStatus === ALL_STATUSES || file.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
