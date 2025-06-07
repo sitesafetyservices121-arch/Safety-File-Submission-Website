@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon, ClipboardEdit, List, Building } from "lucide-react";
@@ -18,18 +18,16 @@ import { GuidedTourWelcome } from '@/components/common/guided-tour-welcome';
 
 const mockDashboardData = {
   contractor: {
-    pendingActions: 3, // These will be generic counts for now
+    pendingActions: 3, 
     approvedFiles: 5,
     upcomingExpiries: 2,
-    // For departmental view, specific files are filtered on Safety Files page.
-    // Dashboard provides high-level summary.
   },
   auditor: {
     filesToReview: 2, 
     actionableFiles: [
-      { id: 'sf001', name: 'Alpha Site Construction (Civils)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction (Civils)', departmentId: 'DEPT_A' },
-      { id: 'sf003', name: 'Gamma Pipeline Inspection (Civils)', status: 'requires-action', contractorName: 'BuildWell Ltd.', projectName: 'Gamma Pipeline Inspection (Civils)', departmentId: 'DEPT_A' },
-      { id: 'sf005', name: 'Omega Reactor Piping (Mechanical)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Omega Reactor Piping (Mechanical)', departmentId: 'DEPT_B' },
+      { id: 'sf001', name: 'Alpha Site Construction (Civils)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction (Civils)', departmentId: 'DEPT_A', contractorId: 'C001' },
+      { id: 'sf003', name: 'Gamma Pipeline Inspection (Civils)', status: 'requires-action', contractorName: 'BuildWell Ltd.', projectName: 'Gamma Pipeline Inspection (Civils)', departmentId: 'DEPT_A', contractorId: 'C001' },
+      { id: 'sf005', name: 'Omega Reactor Piping (Mechanical)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Omega Reactor Piping (Mechanical)', departmentId: 'DEPT_B', contractorId: 'C001' },
     ] as Partial<SafetyFile>[],
     overdueFiles: 1,
     totalContractors: 15,
@@ -81,31 +79,32 @@ export default function DashboardPage() {
     setShowTour(false);
   };
 
+  const data = useMemo(() => (userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor), [userRole]);
+
+  const actionableFilesForDisplay = useMemo(() => {
+    let files: Partial<SafetyFile>[] = [];
+    if (userRole === 'contractor' && userDepartmentId) {
+      files = mockDashboardData.auditor.actionableFiles.filter(
+        file => file.contractorId === 'C001' && file.departmentId === userDepartmentId
+      );
+    } else if (userRole === 'auditor') {
+      files = mockDashboardData.auditor.actionableFiles;
+    }
+    return files;
+  }, [userRole, userDepartmentId]);
+
+  const filesToReviewCount = userRole === 'contractor' ? actionableFilesForDisplay.length : data.filesToReview;
+
+  const contractorChartData = useMemo(() => [
+    { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
+    { status: "approved", count: data.approvedFiles || 0, fill: "var(--color-approved)" },
+    { status: "expiring", count: data.upcomingExpiries || 0, fill: "var(--color-expiring)" },
+  ].filter(item => item.count > 0), [data]);
+
 
   if (!userRole) {
     return <div className="flex h-full items-center justify-center"><p>Loading dashboard...</p></div>;
   }
-
-  const data = userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor;
-
-  // Filter actionable files for contractors based on their department
-  let actionableFilesForDisplay: Partial<SafetyFile>[] = [];
-  if (userRole === 'contractor' && userDepartmentId) {
-    // For contractors, we'll show files matching their department from the auditor's actionable list for demo
-    actionableFilesForDisplay = mockDashboardData.auditor.actionableFiles.filter(
-      file => file.contractorId === 'C001' && file.departmentId === userDepartmentId
-    );
-  } else if (userRole === 'auditor') {
-    actionableFilesForDisplay = mockDashboardData.auditor.actionableFiles;
-  }
-   const filesToReviewCount = userRole === 'contractor' ? actionableFilesForDisplay.length : data.filesToReview;
-
-
-  const contractorChartData = [
-    { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
-    { status: "approved", count: data.approvedFiles || 0, fill: "var(--color-approved)" },
-    { status: "expiring", count: data.upcomingExpiries || 0, fill: "var(--color-expiring)" },
-  ].filter(item => item.count > 0);
 
   const getFileStatusBadgeVariant = (status: SafetyFile['status'] | undefined) => {
     switch (status) {
@@ -365,3 +364,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
