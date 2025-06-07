@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent, FileClock, ClipboardEdit, CheckCircle, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent, FileClock, ClipboardEdit, CheckCircle, RotateCcw, TrendingUp } from 'lucide-react';
 import type { SafetyFile, UserRole, UploadedDocument, RequiredDocument } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
@@ -25,7 +25,8 @@ const mockSafetyFile: SafetyFile = {
   status: 'in-review',
   projectName: 'Alpha Site Construction',
   contractorName: 'BuildWell Ltd.',
-  auditorName: 'Jane Doe (Auditor)',
+  auditorName: 'Jane Smith (Auditor)',
+  complianceScore: 75,
   requiredDocuments: [
     { id: 'rd001', name: 'Site Safety Plan', description: 'Detailed plan covering all safety aspects.' },
     { id: 'rd002', name: 'Risk Assessment Matrix', description: 'Matrix identifying all potential risks.' },
@@ -36,11 +37,10 @@ const mockSafetyFile: SafetyFile = {
   uploadedDocuments: [
     { id: 'ud001', requiredDocumentId: 'rd001', fileName: 'Site_Safety_Plan_v1.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: undefined },
     { id: 'ud002', requiredDocumentId: 'rd002', fileName: 'Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: undefined },
-    // ud003 (for rd003) is missing
-    { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'Med_Certs_Staff.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() }, // Tracked expiry
+    { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'Med_Certs_Staff.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() },
   ],
-  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
-  updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), // 2 days ago
+  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), 
+  updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), 
 };
 
 interface TrackedDocumentWithStatus extends RequiredDocument {
@@ -63,12 +63,10 @@ export default function SafetyFileDetailPage() {
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    // Simulating fetching a specific safety file
-    // In a real app, you'd fetch this based on `id` from your backend
-    let fileToLoad = mockSafetyFile; // Default to the main mock
+    let fileToLoad = mockSafetyFile; 
     if (id === 'sf002') {
       fileToLoad = {
-        ...mockSafetyFile, id: 'sf002', projectName: 'Beta Tower Maintenance', status: 'approved',
+        ...mockSafetyFile, id: 'sf002', projectName: 'Beta Tower Maintenance', status: 'approved', complianceScore: 95,
         uploadedDocuments: mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})).concat([
              { id: 'ud003-beta', requiredDocumentId: 'rd003', fileName: 'Induction_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() },
              { id: 'ud005-beta', requiredDocumentId: 'rd005', fileName: 'Equip_Log_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() }
@@ -76,16 +74,16 @@ export default function SafetyFileDetailPage() {
       };
     } else if (id === 'sf003') {
        fileToLoad = {
-        ...mockSafetyFile, id: 'sf003', projectName: 'Gamma Pipeline Inspection', status: 'requires-action',
+        ...mockSafetyFile, id: 'sf003', projectName: 'Gamma Pipeline Inspection', status: 'requires-action', complianceScore: 40,
         uploadedDocuments: [
-            mockSafetyFile.uploadedDocuments[0], // Plan uploaded
-            { ...mockSafetyFile.uploadedDocuments[1], status: 'rejected', rejectionReason: "Missing critical risk severities." } // Matrix rejected
+            mockSafetyFile.uploadedDocuments[0], 
+            { ...mockSafetyFile.uploadedDocuments[1], status: 'rejected', rejectionReason: "Missing critical risk severities." } 
         ]
       };
     } else if (id === 'sf004') {
-      fileToLoad = {...mockSafetyFile, id: 'sf004', projectName: 'Delta Site Prep', status: 'pending', uploadedDocuments: [] };
-    } else if (id !== mockSafetyFile.id) { // If it's not the main mock and not a specific other mock, default to sf001's structure
-        fileToLoad = {...mockSafetyFile, id: id, projectName: `Project ${id} (Details for ${mockSafetyFile.projectName})`};
+      fileToLoad = {...mockSafetyFile, id: 'sf004', projectName: 'Delta Site Prep', status: 'pending', complianceScore: 10, uploadedDocuments: [] };
+    } else if (id !== mockSafetyFile.id) { 
+        fileToLoad = {...mockSafetyFile, id: id, projectName: `Project ${id} (${mockSafetyFile.projectName})`, complianceScore: mockSafetyFile.complianceScore};
     }
     setSafetyFile(fileToLoad);
 
@@ -171,7 +169,7 @@ export default function SafetyFileDetailPage() {
       ...prev,
       uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc],
       updatedAt: new Date().toISOString(),
-      status: prev.status === 'pending' ? 'in-review' : prev.status, // Auto-move to in-review if was pending
+      status: prev.status === 'pending' ? 'in-review' : prev.status, 
     }) : null);
   };
 
@@ -197,7 +195,6 @@ export default function SafetyFileDetailPage() {
     });
   };
 
-
   const getFileStatusBadgeVariant = (status: SafetyFile['status']) => {
     switch (status) {
       case 'approved': return 'default';
@@ -205,6 +202,13 @@ export default function SafetyFileDetailPage() {
       case 'pending': return 'outline';
       default: return 'secondary'; 
     }
+  };
+
+  const getComplianceScoreVariant = (score?: number): "default" | "secondary" | "destructive" | "outline" => {
+    if (typeof score === 'undefined') return 'outline';
+    if (score >= 90) return 'default';
+    if (score >= 70) return 'secondary';
+    return 'destructive';
   };
 
   const FileStatusIcon = ({ status }: { status: SafetyFile['status'] }) => {
@@ -217,7 +221,6 @@ export default function SafetyFileDetailPage() {
     }
   };
 
-  // Conditions for overall file actions
   const allRequiredDocsUploaded = safetyFile.requiredDocuments.every(
     reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
   );
@@ -252,16 +255,22 @@ export default function SafetyFileDetailPage() {
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>File Overview</CardTitle>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center mt-1">
                 <Badge variant={getFileStatusBadgeVariant(safetyFile.status)} className="capitalize text-sm px-3 py-1 flex items-center">
                   <FileStatusIcon status={safetyFile.status} />
                   <span>{safetyFile.status.replace('-', ' ')}</span>
                 </Badge>
-                <span className="text-sm text-muted-foreground">Last Updated: {new Date(safetyFile.updatedAt).toLocaleDateString()}</span>
+                {typeof safetyFile.complianceScore !== 'undefined' && (
+                  <Badge variant={getComplianceScoreVariant(safetyFile.complianceScore)} className="text-sm px-3 py-1 flex items-center">
+                    <TrendingUp className="mr-1.5 h-4 w-4" />
+                    Compliance: {safetyFile.complianceScore}%
+                  </Badge>
+                )}
               </div>
+               <p className="text-sm text-muted-foreground pt-2">Last Updated: {new Date(safetyFile.updatedAt).toLocaleDateString()}</p>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p><strong className="font-medium">Auditor:</strong> {safetyFile.auditorName}</p>
+              <p><strong className="font-medium">Auditor:</strong> {safetyFile.auditorName || 'Not Assigned'}</p>
               <p><strong className="font-medium">Created:</strong> {new Date(safetyFile.createdAt).toLocaleDateString()}</p>
               
               <div className="mt-2">
@@ -346,7 +355,11 @@ export default function SafetyFileDetailPage() {
           </Card>
           
           {userRole === 'auditor' && (
-             <AiAuditSection safetyFileId={safetyFile.id} />
+             <AiAuditSection safetyFileId={safetyFile.id} onAuditComplete={(newScore) => {
+                 if (typeof newScore === 'number') {
+                    setSafetyFile(prev => prev ? ({...prev, complianceScore: newScore, updatedAt: new Date().toISOString() }) : null);
+                 }
+             }} />
           )}
         </div>
 

@@ -1,3 +1,4 @@
+
 export type UserRole = 'contractor' | 'auditor' | 'admin';
 
 export interface User {
@@ -50,6 +51,7 @@ export interface SafetyFile {
   projectName: string;
   contractorName: string;
   auditorName?: string;
+  complianceScore?: number; // AI-calculated score (0-100)
 }
 
 export interface Employee {
@@ -98,3 +100,17 @@ export interface IncidentReport {
   projectId?: string; // Optional: link to a specific project
   projectName?: string; // Optional: for display
 }
+
+// AI Audit Output Type - ensure it's here and updated
+import type { z } from 'genkit';
+import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file'; // Adjust path if needed
+
+// This re-declaration is for intellisense and type usage in components.
+// The actual Zod schema is in the flow file.
+export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
+  missingDocuments: z.array(z.string()),
+  errors: z.array(z.object({ documentName: z.string(), errorDescription: z.string() })),
+  expiredDocuments: z.array(z.string()),
+  complianceScore: z.number().min(0).max(100).optional(),
+});
+export type AutoAuditSafetyFileOutput = z.infer<typeof AutoAuditSafetyFileOutputSchemaForTypes>;

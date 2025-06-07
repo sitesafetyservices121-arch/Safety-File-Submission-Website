@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Eye, PlusCircle, Filter as FilterIcon, Search, CheckCircle2, ClipboardEdit, AlertTriangle, FileClock, ChevronDown } from 'lucide-react';
+import { Eye, PlusCircle, Filter as FilterIcon, Search, CheckCircle2, ClipboardEdit, AlertTriangle, FileClock, ChevronDown, TrendingUp } from 'lucide-react';
 import type { SafetyFile, UserRole } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
@@ -21,15 +21,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const mockSafetyFilesAll: SafetyFile[] = [
-  { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.' },
-  { id: 'sf002', projectId: 'P002', contractorId: 'C002', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Beta Tower Maintenance', contractorName: 'SafeFix Solutions' },
-  { id: 'sf003', projectId: 'P003', contractorId: 'C001', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection', contractorName: 'BuildWell Ltd.' },
-  { id: 'sf004', projectId: 'P004', contractorId: 'C003', auditorId: 'A002', status: 'pending', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Delta Site Prep', contractorName: 'QuickStart Construction' },
+  { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.', complianceScore: 75 },
+  { id: 'sf002', projectId: 'P002', contractorId: 'C002', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Beta Tower Maintenance', contractorName: 'SafeFix Solutions', complianceScore: 95 },
+  { id: 'sf003', projectId: 'P003', contractorId: 'C001', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection', contractorName: 'BuildWell Ltd.', complianceScore: 40 },
+  { id: 'sf004', projectId: 'P004', contractorId: 'C003', auditorId: 'A002', status: 'pending', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Delta Site Prep', contractorName: 'QuickStart Construction', complianceScore: 10 },
 ].map(sf => ({
   ...sf,
-  // @ts-ignore
   projectName: sf.projectName || `Project ${sf.projectId}`,
-  // @ts-ignore
   contractorName: sf.contractorName || `Contractor ${sf.contractorId}`,
 }));
 
@@ -53,13 +51,11 @@ export default function SafetyFilesPage() {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
 
-    // Simulate fetching/filtering files based on role
-    // In a real app, contractorId would come from the authenticated user's session
     const demoContractorId = 'C001'; 
 
     if (role === 'contractor') {
       setDisplayableFiles(mockSafetyFilesAll.filter(file => file.contractorId === demoContractorId));
-    } else { // Auditors and other roles see all files (for now)
+    } else { 
       setDisplayableFiles(mockSafetyFilesAll);
     }
   }, []);
@@ -74,12 +70,19 @@ export default function SafetyFilesPage() {
     }
   };
 
+  const getComplianceScoreVariant = (score?: number): "default" | "secondary" | "destructive" | "outline" => {
+    if (typeof score === 'undefined') return 'outline';
+    if (score >= 90) return 'default'; // Typically green for 'default' in dark themes
+    if (score >= 70) return 'secondary'; // Typically yellow/orange for 'secondary'
+    return 'destructive'; // Red for low scores
+  };
+
   const FileStatusIcon = ({ status }: { status: SafetyFile['status'] }) => {
     switch (status) {
       case 'approved': return <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-primary-foreground" />;
       case 'in-review': return <ClipboardEdit className="mr-1.5 h-3.5 w-3.5 text-secondary-foreground" />;
       case 'requires-action': return <AlertTriangle className="mr-1.5 h-3.5 w-3.5 text-destructive-foreground" />;
-      case 'pending': return <FileClock className="mr-1.5 h-3.5 w-3.5 text-foreground" />; // text-foreground as badge is outline
+      case 'pending': return <FileClock className="mr-1.5 h-3.5 w-3.5 text-foreground" />; 
       default: return null;
     }
   };
@@ -153,6 +156,7 @@ export default function SafetyFilesPage() {
                 <TableHead>Project Name</TableHead>
                 <TableHead>Contractor</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Compliance Score</TableHead>
                 <TableHead>Last Updated</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -168,6 +172,16 @@ export default function SafetyFilesPage() {
                       <span>{file.status.replace('-', ' ')}</span>
                     </Badge>
                   </TableCell>
+                  <TableCell>
+                    {typeof file.complianceScore !== 'undefined' ? (
+                      <Badge variant={getComplianceScoreVariant(file.complianceScore)} className="flex items-center min-w-[70px] justify-center py-1">
+                         <TrendingUp className="mr-1.5 h-3.5 w-3.5" />
+                        {file.complianceScore}%
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="min-w-[70px] justify-center py-1">N/A</Badge>
+                    )}
+                  </TableCell>
                   <TableCell>{new Date(file.updatedAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" asChild>
@@ -180,7 +194,7 @@ export default function SafetyFilesPage() {
                 </TableRow>
               )) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-24">
+                  <TableCell colSpan={6} className="text-center h-24">
                     No safety files found matching your criteria.
                   </TableCell>
                 </TableRow>
