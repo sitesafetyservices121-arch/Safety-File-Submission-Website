@@ -16,31 +16,41 @@ import { ChatInterface } from '@/components/chat/chat-interface';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 
-// Mock data for a single safety file
-const mockSafetyFile: SafetyFile = {
+// Base required documents for a standard construction project
+const baseRequiredDocuments: RequiredDocument[] = [
+  { id: 'rd001', name: 'Site Safety Plan', description: 'Comprehensive plan covering all safety aspects on site.' },
+  { id: 'rd002', name: 'Risk Assessment Matrix', description: 'Matrix identifying all potential risks and mitigation measures.' },
+  { id: 'rd003', name: 'Employee Induction Records', description: 'Proof of OHS induction for all personnel on site.' },
+  { id: 'rd004', name: 'Medical Certificates', description: 'Valid medical fitness certificates for relevant staff.', expiryTracked: true },
+  { id: 'rd005', name: 'Equipment Inspection Log', description: 'Regular inspection log for all critical site equipment.' },
+  { id: 'rd006', name: 'Letter of Good Standing (COIDA)', description: 'Proof of good standing with the compensation fund.', expiryTracked: true },
+  { id: 'rd007', name: 'Method Statement (High-Risk Tasks)', description: 'Detailed procedure for executing high-risk activities safely.' },
+];
+
+// Mock data for a single safety file - sf001 (Alpha Site Construction)
+const mockSafetyFileAlpha: SafetyFile = {
   id: 'sf001',
   projectId: 'P001',
   contractorId: 'C001',
+  departmentId: 'DEPT_A',
   auditorId: 'A001',
   status: 'in-review',
   projectName: 'Alpha Site Construction',
   contractorName: 'BuildWell Ltd.',
   auditorName: 'Jane Smith (Auditor)',
-  complianceScore: 75,
-  requiredDocuments: [
-    { id: 'rd001', name: 'Site Safety Plan', description: 'Detailed plan covering all safety aspects.' },
-    { id: 'rd002', name: 'Risk Assessment Matrix', description: 'Matrix identifying all potential risks.' },
-    { id: 'rd003', name: 'Employee Induction Records', description: 'Proof of induction for all site personnel.' },
-    { id: 'rd004', name: 'Medical Certificates', description: 'Valid medicals for relevant staff.', expiryTracked: true },
-    { id: 'rd005', name: 'Equipment Inspection Log', description: 'Log for all major equipment.' },
-  ],
+  complianceScore: 65, // Adjusted initial score
+  requiredDocuments: [...baseRequiredDocuments],
   uploadedDocuments: [
-    { id: 'ud001', requiredDocumentId: 'rd001', fileName: 'Site_Safety_Plan_v1.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: undefined },
-    { id: 'ud002', requiredDocumentId: 'rd002', fileName: 'Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: undefined },
-    { id: 'ud004', requiredDocumentId: 'rd004', fileName: 'Med_Certs_Staff.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() },
+    { id: 'ud001-alpha', requiredDocumentId: 'rd001', fileName: 'Alpha_Site_Safety_Plan_v1.2.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString() },
+    { id: 'ud002-alpha', requiredDocumentId: 'rd002', fileName: 'Alpha_Risk_Assessment_Final.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() },
+    // rd003 (Employee Induction Records) is missing
+    { id: 'ud004-alpha', requiredDocumentId: 'rd004', fileName: 'Alpha_Med_Certs_Team.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 25).toISOString() }, // Expires in 25 days
+    // rd005 (Equipment Inspection Log) is missing
+    { id: 'ud006-alpha', requiredDocumentId: 'rd006', fileName: 'Alpha_COIDA_Cert.pdf', fileUrl: '#', status: 'rejected', rejectionReason: "Certificate has expired. Please upload a current one.", uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), expiryDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 15).toISOString() }, // Expired 15 days ago
+    { id: 'ud007-alpha', requiredDocumentId: 'rd007', fileName: 'Alpha_Method_Statement_CraneLift.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 300).toISOString() }, // Valid for 300 days
   ],
-  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), 
-  updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), 
+  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(), 
+  updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString(), 
 };
 
 interface TrackedDocumentWithStatus extends RequiredDocument {
@@ -63,27 +73,94 @@ export default function SafetyFileDetailPage() {
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    let fileToLoad = mockSafetyFile; 
-    if (id === 'sf002') {
-      fileToLoad = {
-        ...mockSafetyFile, id: 'sf002', projectName: 'Beta Tower Maintenance', status: 'approved', complianceScore: 95,
-        uploadedDocuments: mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})).concat([
-             { id: 'ud003-beta', requiredDocumentId: 'rd003', fileName: 'Induction_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() },
-             { id: 'ud005-beta', requiredDocumentId: 'rd005', fileName: 'Equip_Log_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() }
-        ])
-      };
-    } else if (id === 'sf003') {
-       fileToLoad = {
-        ...mockSafetyFile, id: 'sf003', projectName: 'Gamma Pipeline Inspection', status: 'requires-action', complianceScore: 40,
-        uploadedDocuments: [
-            mockSafetyFile.uploadedDocuments[0], 
-            { ...mockSafetyFile.uploadedDocuments[1], status: 'rejected', rejectionReason: "Missing critical risk severities." } 
-        ]
-      };
-    } else if (id === 'sf004') {
-      fileToLoad = {...mockSafetyFile, id: 'sf004', projectName: 'Delta Site Prep', status: 'pending', complianceScore: 10, uploadedDocuments: [] };
-    } else if (id !== mockSafetyFile.id) { 
-        fileToLoad = {...mockSafetyFile, id: id, projectName: `Project ${id} (${mockSafetyFile.projectName})`, complianceScore: mockSafetyFile.complianceScore};
+    let fileToLoad: SafetyFile; 
+    
+    switch (id) {
+      case 'sf001':
+        fileToLoad = JSON.parse(JSON.stringify(mockSafetyFileAlpha)); // Deep copy
+        break;
+      case 'sf002':
+        fileToLoad = {
+          ...JSON.parse(JSON.stringify(mockSafetyFileAlpha)), // Start with base sf001 structure
+          id: 'sf002', 
+          projectId: 'P002',
+          contractorId: 'C002',
+          departmentId: undefined, // Different contractor
+          projectName: 'Beta Tower Maintenance', 
+          contractorName: 'SafeFix Solutions',
+          status: 'approved', 
+          complianceScore: 95,
+          uploadedDocuments: [ // All documents approved for sf002
+            { id: 'ud001-beta', requiredDocumentId: 'rd001', fileName: 'Beta_Site_Safety_Plan.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
+            { id: 'ud002-beta', requiredDocumentId: 'rd002', fileName: 'Beta_Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
+            { id: 'ud003-beta', requiredDocumentId: 'rd003', fileName: 'Beta_Induction_Records.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
+            { id: 'ud004-beta', requiredDocumentId: 'rd004', fileName: 'Beta_Med_Certs.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 180).toISOString() },
+            { id: 'ud005-beta', requiredDocumentId: 'rd005', fileName: 'Beta_Equip_Log.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
+            { id: 'ud006-beta', requiredDocumentId: 'rd006', fileName: 'Beta_COIDA_Cert.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString() },
+            { id: 'ud007-beta', requiredDocumentId: 'rd007', fileName: 'Beta_Method_Statement.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
+          ],
+          updatedAt: new Date().toISOString(),
+        };
+        break;
+      case 'sf003':
+         fileToLoad = {
+          ...JSON.parse(JSON.stringify(mockSafetyFileAlpha)), // Start with base sf001 structure
+          id: 'sf003',
+          projectId: 'P003',
+          contractorId: 'C001',
+          departmentId: 'DEPT_A',
+          projectName: 'Gamma Pipeline Inspection', 
+          status: 'requires-action', 
+          complianceScore: 40,
+          uploadedDocuments: [ // Some missing, one rejected
+            { ...mockSafetyFileAlpha.uploadedDocuments.find(d => d.id === 'ud001-alpha')!, id: 'ud001-gamma', fileName: 'Gamma_Site_Safety_Plan_v0.8.pdf' }, // Uploaded Site Safety Plan
+            { ...mockSafetyFileAlpha.uploadedDocuments.find(d => d.id === 'ud002-alpha')!, id: 'ud002-gamma', fileName: 'Gamma_Risk_Assessment_Incomplete.pdf', status: 'rejected', rejectionReason: "Missing critical risk severities. Section 4 needs rework." }, // Rejected Risk Assessment
+            // rd003, rd004, rd005, rd006, rd007 are missing for sf003 for this example
+          ],
+          updatedAt: new Date().toISOString(),
+        };
+        break;
+      case 'sf004':
+        fileToLoad = {
+          ...JSON.parse(JSON.stringify(mockSafetyFileAlpha)),
+          id: 'sf004',
+          projectId: 'P004',
+          contractorId: 'C003',
+          departmentId: undefined,
+          projectName: 'Delta Site Prep', 
+          contractorName: 'QuickStart Construction',
+          status: 'pending', 
+          complianceScore: 10, 
+          uploadedDocuments: [], // No documents uploaded
+          updatedAt: new Date().toISOString(),
+        };
+        break;
+      case 'sf005': // Mechanical Department File
+        fileToLoad = {
+            ...JSON.parse(JSON.stringify(mockSafetyFileAlpha)),
+            id: 'sf005',
+            projectId: 'P005',
+            contractorId: 'C001',
+            departmentId: 'DEPT_B',
+            projectName: 'Omega Reactor Piping (Mechanical)',
+            status: 'in-review',
+            complianceScore: 70,
+            uploadedDocuments: [
+                 mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd001')!, // SSP
+                 mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd002')!, // RA
+                 { id: 'ud003-omega', requiredDocumentId: 'rd003', fileName: 'Omega_Inductions.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString()},
+                 mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd007')!, // MS
+            ], // Mix of documents for DEPT_B
+            updatedAt: new Date().toISOString(),
+        };
+        break;
+      default: // Fallback for any other ID, create a dynamic one based on Alpha
+        fileToLoad = {
+            ...JSON.parse(JSON.stringify(mockSafetyFileAlpha)), 
+            id: id, 
+            projectName: `Project ${id} (${mockSafetyFileAlpha.projectName})`,
+            // keep other alpha details like contractor, status, score for simplicity
+        };
     }
     setSafetyFile(fileToLoad);
 
@@ -237,7 +314,7 @@ export default function SafetyFileDetailPage() {
   );
   const canMarkRequiresAction = userRole === 'auditor' &&
                                 safetyFile.status !== 'requires-action' &&
-                                (anyDocRejected || anyDocMissing || (safetyFile.status === 'in-review' && safetyFile.uploadedDocuments.length > 0));
+                                (anyDocRejected || anyDocMissing || (safetyFile.status === 'in-review' && safetyFile.uploadedDocuments.length > 0 && !allUploadedDocsApproved));
                                 
   const canRevertToInReview = userRole === 'auditor' && 
                               (safetyFile.status === 'approved' || safetyFile.status === 'requires-action');
@@ -247,7 +324,7 @@ export default function SafetyFileDetailPage() {
     <div className="animate-in fade-in-50 duration-500 space-y-8">
       <PageHeader 
         title={safetyFile.projectName}
-        description={`Safety File ID: ${safetyFile.id} | Contractor: ${safetyFile.contractorName}`}
+        description={`Safety File ID: ${safetyFile.id} | Contractor: ${safetyFile.contractorName} ${safetyFile.departmentId ? `(${safetyFile.departmentId})` : ''}`}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -390,11 +467,11 @@ export default function SafetyFileDetailPage() {
                         {trackedDocumentsWithStatus.map(doc => (
                             <li key={doc.id} className="text-sm p-2 rounded-md bg-card-foreground/5">
                                 <div className="flex justify-between items-center">
-                                  <span>{doc.name}</span>
+                                  <span className="flex-1 pr-2">{doc.name}</span>
                                   {doc.isUploaded && doc.expiryBadgeVariant && doc.expiryDisplayDate ? (
                                     <Badge 
                                       variant={doc.expiryBadgeVariant} 
-                                      className={doc.expiryBadgeVariant === "secondary" ? "bg-yellow-500 text-black" : ""}
+                                      className={doc.expiryBadgeVariant === "secondary" ? "bg-yellow-500 text-black hover:bg-yellow-500/90" : doc.expiryBadgeVariant === "default" ? "bg-green-600 text-white hover:bg-green-700/90" : ""}
                                     >
                                         {doc.expiryBadgeText} 
                                         {doc.expiryDisplayDate}
@@ -419,3 +496,6 @@ export default function SafetyFileDetailPage() {
     </div>
   );
 }
+
+
+    
