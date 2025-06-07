@@ -20,7 +20,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       if (role === 'contractor') {
         setCurrentUser({
           id: 'contractor01',
-          name: 'John Doe', // Matches demo login suggestion more closely
+          name: 'John (Contractor)', // Updated for consistency
           email: 'contractor@example.com',
           avatarUrl: `https://placehold.co/100x100.png`,
           role: 'contractor',
@@ -28,7 +28,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       } else if (role === 'auditor') {
         setCurrentUser({
           id: 'auditor01',
-          name: 'Jane Smith', // Matches demo login suggestion
+          name: 'Jane (Auditor)', // Updated for consistency
           email: 'auditor@example.com',
           avatarUrl: `https://placehold.co/100x100.png`,
           role: 'auditor',
@@ -36,10 +36,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       } else {
          setCurrentUser({ // Fallback for other roles or generic user
           id: 'user00',
-          name: 'User',
-          email: 'user@example.com',
+          name: 'Admin User',
+          email: 'admin@example.com',
           avatarUrl: `https://placehold.co/100x100.png`,
-          role: role || 'admin', // Or some default
+          role: role || 'admin', 
         });
       }
     }

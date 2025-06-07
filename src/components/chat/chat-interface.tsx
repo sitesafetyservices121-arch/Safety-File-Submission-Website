@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
@@ -13,14 +14,24 @@ interface ChatInterfaceProps {
 }
 
 const mockMessages: ChatMessage[] = [
-  { id: 'msg1', safetyFileId: 'sf001', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(), text: 'Hello, I have a question regarding the Site Safety Plan.' },
-  { id: 'msg2', safetyFileId: 'sf001', senderId: 'contractor01', senderName: 'John (Contractor)', timestamp: new Date(Date.now() - 1000 * 60 * 3).toISOString(), text: 'Hi Jane, sure, what is it?' },
-  { id: 'msg3', safetyFileId: 'sf001', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 1).toISOString(), text: 'Could you clarify section 3.2 on emergency contacts?' },
+  // Messages for sf001 (Alpha Site Construction)
+  { id: 'msg1-sf001', safetyFileId: 'sf001', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString(), text: 'Hello, I have a question regarding the Site Safety Plan for Alpha Site.' },
+  { id: 'msg2-sf001', safetyFileId: 'sf001', senderId: 'contractor01', senderName: 'John (Contractor)', timestamp: new Date(Date.now() - 1000 * 60 * 12).toISOString(), text: 'Hi Jane, sure, what is it?' },
+  { id: 'msg3-sf001', safetyFileId: 'sf001', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 10).toISOString(), text: 'Could you clarify section 3.2 on emergency contacts in the Alpha Site plan?' },
+  { id: 'msg4-sf001', safetyFileId: 'sf001', senderId: 'contractor01', senderName: 'John (Contractor)', timestamp: new Date(Date.now() - 1000 * 60 * 8).toISOString(), text: 'Yes, I will update that and re-upload shortly.' },
+
+  // Messages for sf002 (Beta Tower Maintenance)
+  { id: 'msg1-sf002', safetyFileId: 'sf002', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 25).toISOString(), text: 'For Beta Tower, the Risk Assessment looks mostly good. Can you add more detail on working at height mitigations?' },
+  { id: 'msg2-sf002', safetyFileId: 'sf002', senderId: 'contractor01', senderName: 'John (Contractor)', timestamp: new Date(Date.now() - 1000 * 60 * 20).toISOString(), text: 'Understood. I\'ll detail the harness inspection and rescue plan for Beta Tower.' },
+
+  // Messages for sf003 (Gamma Pipeline Inspection)
+  { id: 'msg1-sf003', safetyFileId: 'sf003', senderId: 'contractor01', senderName: 'John (Contractor)', timestamp: new Date(Date.now() - 1000 * 60 * 7).toISOString(), text: 'Hi Jane, I\'ve uploaded the revised Hot Work Permit for Gamma Pipeline.' },
+  { id: 'msg2-sf003', safetyFileId: 'sf003', senderId: 'auditor01', senderName: 'Jane (Auditor)', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(), text: 'Thanks, John. I\'ll review the Gamma Pipeline permit shortly and get back to you.' },
 ];
 
 
 export function ChatInterface({ safetyFileId, currentUserRole }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(mockMessages.filter(m => m.safetyFileId === safetyFileId));
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +40,11 @@ export function ChatInterface({ safetyFileId, currentUserRole }: ChatInterfacePr
   const currentUserName = currentUserRole === 'auditor' ? 'Jane (Auditor)' : 'John (Contractor)';
 
   useEffect(() => {
-    // Scroll to bottom when new messages are added
+    setMessages(mockMessages.filter(m => m.safetyFileId === safetyFileId));
+  }, [safetyFileId]);
+
+  useEffect(() => {
+    // Scroll to bottom when new messages are added or when messages for a new fileId are loaded
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
     }
@@ -53,7 +68,11 @@ export function ChatInterface({ safetyFileId, currentUserRole }: ChatInterfacePr
   };
   
   const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    const parts = name.split(' ');
+    if (parts.length > 1 && parts[parts.length -1].startsWith('(')) { // Handles "(Auditor)" or "(Contractor)"
+        return parts[0][0].toUpperCase() + parts[parts.length-2][0].toUpperCase();
+    }
+    return parts.map(n => n[0]).join('').toUpperCase();
   };
 
   return (
@@ -94,6 +113,9 @@ export function ChatInterface({ safetyFileId, currentUserRole }: ChatInterfacePr
               )}
             </div>
           ))}
+           {messages.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">No messages yet for this safety file. Start the conversation!</p>
+          )}
         </div>
       </ScrollArea>
       <form onSubmit={handleSendMessage} className="flex items-center gap-2 border-t p-4">
