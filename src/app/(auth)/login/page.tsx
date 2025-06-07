@@ -7,7 +7,7 @@ import { Info } from 'lucide-react';
 
 export default function LoginPage() {
   return (
-    <Card className="w-full max-w-md shadow-xl">
+    <Card className="w-full max-w-lg shadow-xl">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4">
          <Logo iconSize={48} textSize="text-3xl" />
@@ -17,7 +17,7 @@ export default function LoginPage() {
           Sign in to RAK-efile.online to manage your safety files, construction safety documentation, and ensure OHS compliance.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 p-4 sm:p-6">
         <Alert className="bg-primary/5 border-primary/20">
           <Info className="h-4 w-4 !text-primary" />
           <AlertTitle className="text-primary font-semibold">Showcase Login Details</AlertTitle>

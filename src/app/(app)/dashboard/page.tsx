@@ -279,7 +279,7 @@ export default function DashboardPage() {
         <CardContent>
           <ul className="space-y-3">
             {[1,2,3].map(i => (
-            <li key={i} className="flex items-start space-x-3 p-3 bg-card-foreground/5 rounded-md">
+            <li key={i} className="flex items-start space-x-3 p-4 border border-border/50 rounded-lg bg-card-foreground/10 shadow-sm hover:shadow-md transition-shadow">
               <div className="flex-shrink-0 pt-1">
                 {i % 2 === 0 ? <FileCheck2 className="h-5 w-5 text-green-500" /> : <FileClock className="h-5 w-5 text-yellow-500" />}
               </div>
