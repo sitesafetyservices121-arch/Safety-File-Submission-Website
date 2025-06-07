@@ -5,34 +5,49 @@ import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter,
 import { AppHeader } from '@/components/common/app-header';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Logo } from '@/components/common/logo';
-import type { UserRole } from '@/types';
+import type { UserRole, User } from '@/types';
 import { UserAvatarDropdown } from '@/components/common/user-avatar-dropdown';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
-  const [userName, setUserName] = useState<string>('User'); // Default name
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // In a real app, fetch user details from context or API
     const role = localStorage.getItem('userRole') as UserRole | null;
     setUserRole(role);
+
     if (role) {
-      setUserName(role.charAt(0).toUpperCase() + role.slice(1)); // e.g. "Auditor"
+      if (role === 'contractor') {
+        setCurrentUser({
+          id: 'contractor01',
+          name: 'John Doe', // Matches demo login suggestion more closely
+          email: 'contractor@example.com',
+          avatarUrl: `https://placehold.co/100x100.png`,
+          role: 'contractor',
+        });
+      } else if (role === 'auditor') {
+        setCurrentUser({
+          id: 'auditor01',
+          name: 'Jane Smith', // Matches demo login suggestion
+          email: 'auditor@example.com',
+          avatarUrl: `https://placehold.co/100x100.png`,
+          role: 'auditor',
+        });
+      } else {
+         setCurrentUser({ // Fallback for other roles or generic user
+          id: 'user00',
+          name: 'User',
+          email: 'user@example.com',
+          avatarUrl: `https://placehold.co/100x100.png`,
+          role: role || 'admin', // Or some default
+        });
+      }
     }
   }, []);
 
-  if (userRole === null) {
-    // Optional: Show a loading spinner or redirect if role isn't determined
+  if (!userRole || !currentUser) {
     return <div className="flex min-h-screen items-center justify-center"><p>Loading user data...</p></div>;
   }
-  
-  const mockUser = {
-    name: userName,
-    email: `${userName.toLowerCase()}@example.com`,
-    avatarUrl: `https://placehold.co/100x100.png`, // Placeholder
-    role: userRole,
-  };
-
 
   return (
     <SidebarProvider defaultOpen>
@@ -49,7 +64,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarNav userRole={userRole} />
         </SidebarContent>
         <SidebarFooter>
-          <UserAvatarDropdown user={mockUser} />
+          <UserAvatarDropdown user={currentUser} />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>

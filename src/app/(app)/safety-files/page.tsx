@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const mockSafetyFiles: SafetyFile[] = [
+const mockSafetyFilesAll: SafetyFile[] = [
   { id: 'sf001', projectId: 'P001', contractorId: 'C001', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction', contractorName: 'BuildWell Ltd.' },
   { id: 'sf002', projectId: 'P002', contractorId: 'C002', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Beta Tower Maintenance', contractorName: 'SafeFix Solutions' },
   { id: 'sf003', projectId: 'P003', contractorId: 'C001', auditorId: 'A001', status: 'requires-action', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Gamma Pipeline Inspection', contractorName: 'BuildWell Ltd.' },
@@ -45,12 +45,23 @@ const STATUS_OPTIONS: { value: SafetyFile['status'] | typeof ALL_STATUSES; label
 
 export default function SafetyFilesPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [displayableFiles, setDisplayableFiles] = useState<SafetyFile[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<SafetyFile['status'] | typeof ALL_STATUSES>(ALL_STATUSES);
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
+
+    // Simulate fetching/filtering files based on role
+    // In a real app, contractorId would come from the authenticated user's session
+    const demoContractorId = 'C001'; 
+
+    if (role === 'contractor') {
+      setDisplayableFiles(mockSafetyFilesAll.filter(file => file.contractorId === demoContractorId));
+    } else { // Auditors and other roles see all files (for now)
+      setDisplayableFiles(mockSafetyFilesAll);
+    }
   }, []);
 
   const getStatusBadgeVariant = (status: SafetyFile['status']) => {
@@ -73,7 +84,7 @@ export default function SafetyFilesPage() {
     }
   };
   
-  const filteredFiles = mockSafetyFiles.filter(file => {
+  const filteredFiles = displayableFiles.filter(file => {
     const matchesSearch = file.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           file.contractorName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === ALL_STATUSES || file.status === filterStatus;
