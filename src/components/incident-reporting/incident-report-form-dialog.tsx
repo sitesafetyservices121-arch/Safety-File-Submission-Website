@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -27,11 +27,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CalendarIcon, Info } from "lucide-react";
+import { CalendarIcon, Info, Sparkles, RefreshCw } from "lucide-react";
 import { format, parse } from "date-fns";
 import { cn } from "@/lib/utils";
-import type { IncidentReport, IncidentType, IncidentSeverity, UserRole } from '@/types';
+import type { IncidentReport, IncidentType, IncidentSeverity, UserRole, AnalyzeIncidentTextFlowOutput } from '@/types';
 import { incidentTypes, incidentSeverities } from '@/types';
+import { analyzeIncidentText } from '@/ai/flows/analyze-incident-text-flow';
+import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const incidentReportSchema = z.object({
   type: z.custom<IncidentType>((val) => incidentTypes.includes(val as IncidentType), "Invalid incident type."),
@@ -40,7 +43,7 @@ const incidentReportSchema = z.object({
   location: z.string().min(1, "Location is required."),
   description: z.string().min(10, "Description must be at least 10 characters long."),
   severity: z.custom<IncidentSeverity>((val) => incidentSeverities.includes(val as IncidentSeverity), "Invalid severity level."),
-  projectId: z.string().optional(), // For simplicity, make it optional text input for now
+  projectId: z.string().optional(), 
   projectName: z.string().optional(),
   auditorRemarks: z.string().optional(),
 });
@@ -56,6 +59,10 @@ interface IncidentReportFormDialogProps {
 }
 
 export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, onSave, userRole }: IncidentReportFormDialogProps) {
+  const { toast } = useToast();
+  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<AnalyzeIncidentTextFlowOutput | null>(null);
+
   const form = useForm<IncidentReportFormValues>({
     resolver: zodResolver(incidentReportSchema),
     defaultValues: {
@@ -79,11 +86,13 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
 
 
   useEffect(() => {
+    if (isOpen) { // Reset AI analysis when dialog opens
+      setAiAnalysis(null);
+    }
     if (incidentData) {
       form.reset({
         type: incidentData.type,
-        // Ensure occurrenceDate is parsed as a Date object if it's a string
-        occurrenceDate: typeof incidentData.occurrenceDate === 'string' ? parse(incidentData.occurrenceDate, "yyyy-MM-dd", new Date()) : incidentData.occurrenceDate,
+        occurrenceDate: typeof incidentData.occurrenceDate === 'string' ? parse(incidentData.occurrenceDate, "yyyy-MM-dd'T'HH:mm:ss.SSSX", new Date()) : new Date(incidentData.occurrenceDate),
         occurrenceTime: incidentData.occurrenceTime,
         location: incidentData.location,
         description: incidentData.description,
@@ -110,22 +119,45 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
   function onSubmit(values: IncidentReportFormValues) {
     const dataToSave = {
       ...values,
-      id: incidentData?.id, // Pass ID if editing
-      occurrenceDate: format(values.occurrenceDate, "yyyy-MM-dd"), // Format date back to string for saving
+      id: incidentData?.id,
+      occurrenceDate: values.occurrenceDate.toISOString(), // Save as ISO string
     };
     onSave(dataToSave);
   }
   
   const dialogTitle = incidentData ? (isReadOnly && userRole !== 'auditor' ? "View Incident Report" : (userRole==='auditor' || isContractorEditingExisting) ? "Edit Incident Report" : "View Incident Report") : "Report New Incident";
-  const dialogDescription = incidentData ? (isReadOnly && userRole !== 'auditor' ? "Details of the reported incident." : (userRole==='auditor' || isContractorEditingExisting) ? "Update the incident details below." : "Details of the reported incident.") : "Fill in the details of the incident, accident, or near miss.";
+  const dialogDescriptionText = incidentData ? (isReadOnly && userRole !== 'auditor' ? "Details of the reported incident." : (userRole==='auditor' || isContractorEditingExisting) ? "Update the incident details below." : "Details of the reported incident.") : "Fill in the details of the incident, accident, or near miss.";
 
+  const handleAiAnalysis = async () => {
+    const description = form.getValues("description");
+    if (!description || description.length < 10) {
+      toast({ title: "Description too short", description: "Please provide more details for AI analysis.", variant: "default" });
+      return;
+    }
+    setIsAiAnalyzing(true);
+    setAiAnalysis(null);
+    try {
+      const result = await analyzeIncidentText({ incidentText: description });
+      setAiAnalysis(result);
+      form.setValue("type", result.suggestedType);
+      form.setValue("severity", result.suggestedSeverity);
+      toast({ title: "AI Analysis Complete", description: "Suggested type and severity updated." });
+    } catch (error: any) {
+      console.error("AI Incident Analysis Error:", error);
+      toast({ title: "AI Analysis Failed", description: error.message || "Could not analyze incident text.", variant: "destructive" });
+    } finally {
+      setIsAiAnalyzing(false);
+    }
+  };
+
+  const descriptionValue = form.watch("description");
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); if (!open) setAiAnalysis(null); }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
-          <DialogDescription>{dialogDescription}</DialogDescription>
+          <DialogDescription>{dialogDescriptionText}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-2">
@@ -135,7 +167,7 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Type of Report</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isReadOnly}>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={isReadOnly}>
                     <FormControl>
                       <SelectTrigger><SelectValue placeholder="Select report type" /></SelectTrigger>
                     </FormControl>
@@ -162,13 +194,13 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
                             className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
                             disabled={isReadOnly}
                           >
-                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                            {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date() || isReadOnly} initialFocus/>
+                        <Calendar mode="single" selected={field.value ? new Date(field.value) : undefined} onSelect={field.onChange} disabled={(date) => date > new Date() || isReadOnly} initialFocus/>
                       </PopoverContent>
                     </Popover>
                     <FormMessage />
@@ -180,7 +212,7 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
                 name="occurrenceTime"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Time of Occurrence (HH:MM)</FormLabel>
+                    <FormLabel>Time (HH:MM)</FormLabel>
                     <FormControl><Input type="time" {...field} readOnly={isReadOnly} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -209,13 +241,40 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
                 </FormItem>
               )}
             />
+
+            {!isReadOnly && userRole === 'contractor' && (
+              <div className="space-y-2">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={handleAiAnalysis} 
+                  disabled={isAiAnalyzing || !descriptionValue || descriptionValue.length < 10}
+                  className="w-full"
+                >
+                  {isAiAnalyzing ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                  {isAiAnalyzing ? 'Analyzing Incident...' : 'Analyze with AI & Suggest Classification'}
+                </Button>
+                {aiAnalysis && (
+                  <Alert variant="default" className="bg-primary/5 border-primary/20">
+                    <Sparkles className="h-4 w-4 !text-primary" />
+                    <AlertTitle className="font-semibold text-primary">AI Suggestion</AlertTitle>
+                    <AlertDescription className="text-sm">
+                      {aiAnalysis.justification}
+                      <br />
+                      <span className="text-muted-foreground">Type: <strong className="text-foreground">{aiAnalysis.suggestedType}</strong>, Severity: <strong className="text-foreground">{aiAnalysis.suggestedSeverity}</strong> (Updated above).</span>
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            )}
+
             <FormField
               control={form.control}
               name="severity"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Severity Level</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isReadOnly}>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={isReadOnly}>
                     <FormControl>
                       <SelectTrigger><SelectValue placeholder="Select severity" /></SelectTrigger>
                     </FormControl>
@@ -238,8 +297,8 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
                 </FormItem>
               )}
             />
-            {/* Auditor specific fields */}
-            {incidentData && (
+            
+            {incidentData && userRole === 'auditor' && (
               <FormField
                 control={form.control}
                 name="auditorRemarks"
@@ -256,7 +315,9 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
 
             <DialogFooter className="pt-4">
               <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-              {((isContractorEditingNew || isContractorEditingExisting) || (userRole==='auditor' && !!incidentData)) && <Button type="submit">{incidentData ? "Save Changes" : "Submit Report"}</Button>}
+              {((isContractorEditingNew || isContractorEditingExisting) || (userRole==='auditor' && !!incidentData)) && !isReadOnly && 
+                <Button type="submit">{incidentData ? "Save Changes" : "Submit Report"}</Button>
+              }
             </DialogFooter>
           </form>
         </Form>

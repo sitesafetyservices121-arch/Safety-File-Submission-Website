@@ -51,7 +51,7 @@ export interface SafetyFile {
   projectName: string;
   contractorName: string;
   auditorName?: string;
-  complianceScore?: number; // AI-calculated score (0-100)
+  complianceScore?: number; 
 }
 
 export interface Employee {
@@ -131,3 +131,13 @@ export const SummarizeDocumentContentOutputSchemaForTypes = z.object({
   potentialComplianceIssues: z.array(z.string()).describe('A list of potential compliance issues, missing standard safety statements, or areas needing attention based on the document text.')
 });
 export type SummarizeDocumentContentOutput = z.infer<typeof SummarizeDocumentContentOutputSchemaForTypes>;
+
+// AI Incident Text Analysis Types
+export interface AnalyzeIncidentTextFlowInput {
+  incidentText: string;
+}
+export interface AnalyzeIncidentTextFlowOutput {
+  suggestedType: IncidentType;
+  suggestedSeverity: IncidentSeverity;
+  justification: string;
+}
