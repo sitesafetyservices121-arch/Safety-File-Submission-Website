@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent, FileClock, ClipboardEdit } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, MessageSquare, UploadCloud, ShieldCheck, XCircle, Download, Bot, Percent, FileClock, ClipboardEdit, CheckCircle, RotateCcw } from 'lucide-react';
 import type { SafetyFile, UserRole, UploadedDocument, RequiredDocument } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
@@ -14,6 +14,7 @@ import { DocumentReviewItem } from '@/components/safety-files/document-review-it
 import { AiAuditSection } from '@/components/safety-files/ai-audit-section';
 import { ChatInterface } from '@/components/chat/chat-interface';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 
 // Mock data for a single safety file
 const mockSafetyFile: SafetyFile = {
@@ -57,26 +58,37 @@ export default function SafetyFileDetailPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [safetyFile, setSafetyFile] = useState<SafetyFile | null>(null); 
   const [trackedDocumentsWithStatus, setTrackedDocumentsWithStatus] = useState<TrackedDocumentWithStatus[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
     const role = localStorage.getItem('userRole') as UserRole;
     setUserRole(role);
-    if (id === mockSafetyFile.id) {
-        setSafetyFile(mockSafetyFile);
-    } else {
-        if (id === 'sf002' || id === 'sf003' || id === 'sf004') { 
-          const otherFileStatus = id === 'sf002' ? 'approved' : id === 'sf003' ? 'requires-action' : 'pending';
-           setSafetyFile({
-            ...mockSafetyFile, 
-            id: id, 
-            projectName: `Project for ${id}`, 
-            status: otherFileStatus,
-            uploadedDocuments: id === 'sf002' ? mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})) : mockSafetyFile.uploadedDocuments,
-          });
-        } else {
-            setSafetyFile(mockSafetyFile); 
-        }
+    // Simulating fetching a specific safety file
+    // In a real app, you'd fetch this based on `id` from your backend
+    let fileToLoad = mockSafetyFile; // Default to the main mock
+    if (id === 'sf002') {
+      fileToLoad = {
+        ...mockSafetyFile, id: 'sf002', projectName: 'Beta Tower Maintenance', status: 'approved',
+        uploadedDocuments: mockSafetyFile.uploadedDocuments.map(ud => ({...ud, status: 'approved'})).concat([
+             { id: 'ud003-beta', requiredDocumentId: 'rd003', fileName: 'Induction_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() },
+             { id: 'ud005-beta', requiredDocumentId: 'rd005', fileName: 'Equip_Log_Beta.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString() }
+        ])
+      };
+    } else if (id === 'sf003') {
+       fileToLoad = {
+        ...mockSafetyFile, id: 'sf003', projectName: 'Gamma Pipeline Inspection', status: 'requires-action',
+        uploadedDocuments: [
+            mockSafetyFile.uploadedDocuments[0], // Plan uploaded
+            { ...mockSafetyFile.uploadedDocuments[1], status: 'rejected', rejectionReason: "Missing critical risk severities." } // Matrix rejected
+        ]
+      };
+    } else if (id === 'sf004') {
+      fileToLoad = {...mockSafetyFile, id: 'sf004', projectName: 'Delta Site Prep', status: 'pending', uploadedDocuments: [] };
+    } else if (id !== mockSafetyFile.id) { // If it's not the main mock and not a specific other mock, default to sf001's structure
+        fileToLoad = {...mockSafetyFile, id: id, projectName: `Project ${id} (Details for ${mockSafetyFile.projectName})`};
     }
+    setSafetyFile(fileToLoad);
+
   }, [id]);
 
   useEffect(() => {
@@ -114,6 +126,7 @@ export default function SafetyFileDetailPage() {
       setTrackedDocumentsWithStatus(processedDocs);
     }
   }, [safetyFile]);
+
 
   if (!userRole || !safetyFile) {
     return <div className="flex h-full items-center justify-center"><p>Loading safety file details...</p></div>;
@@ -156,7 +169,9 @@ export default function SafetyFileDetailPage() {
     };
     setSafetyFile(prev => prev ? ({
       ...prev,
-      uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc] 
+      uploadedDocuments: [...prev.uploadedDocuments.filter(ud => ud.requiredDocumentId !== requiredDocId), newUploadedDoc],
+      updatedAt: new Date().toISOString(),
+      status: prev.status === 'pending' ? 'in-review' : prev.status, // Auto-move to in-review if was pending
     }) : null);
   };
 
@@ -165,9 +180,23 @@ export default function SafetyFileDetailPage() {
       ...prev,
       uploadedDocuments: prev.uploadedDocuments.map(doc => 
         doc.id === docId ? { ...doc, status: newStatus, rejectionReason: reason, reviewedAt: new Date().toISOString() } : doc
-      )
+      ),
+      updatedAt: new Date().toISOString(),
     }) : null);
   };
+  
+  const handleSetFileStatus = (newStatus: SafetyFile['status']) => {
+    setSafetyFile(prev => prev ? ({
+      ...prev,
+      status: newStatus,
+      updatedAt: new Date().toISOString(),
+    }) : null);
+    toast({
+      title: "Safety File Status Updated",
+      description: `File status changed to "${newStatus.replace('-', ' ')}".`,
+    });
+  };
+
 
   const getFileStatusBadgeVariant = (status: SafetyFile['status']) => {
     switch (status) {
@@ -187,6 +216,28 @@ export default function SafetyFileDetailPage() {
       default: return null;
     }
   };
+
+  // Conditions for overall file actions
+  const allRequiredDocsUploaded = safetyFile.requiredDocuments.every(
+    reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
+  );
+  const allUploadedDocsApproved = safetyFile.uploadedDocuments.length > 0 && 
+                                  safetyFile.uploadedDocuments.every(doc => doc.status === 'approved');
+  const canApproveFile = userRole === 'auditor' && 
+                         safetyFile.status !== 'approved' &&
+                         allRequiredDocsUploaded &&
+                         allUploadedDocsApproved;
+
+  const anyDocRejected = safetyFile.uploadedDocuments.some(doc => doc.status === 'rejected');
+  const anyDocMissing = safetyFile.requiredDocuments.some(
+    reqDoc => !safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
+  );
+  const canMarkRequiresAction = userRole === 'auditor' &&
+                                safetyFile.status !== 'requires-action' &&
+                                (anyDocRejected || anyDocMissing || (safetyFile.status === 'in-review' && safetyFile.uploadedDocuments.length > 0));
+                                
+  const canRevertToInReview = userRole === 'auditor' && 
+                              (safetyFile.status === 'approved' || safetyFile.status === 'requires-action');
 
 
   return (
@@ -246,6 +297,31 @@ export default function SafetyFileDetailPage() {
                 </p>
               </div>
             </CardContent>
+            {userRole === 'auditor' && (
+                <CardFooter className="flex justify-end gap-2 border-t pt-4">
+                    {canRevertToInReview && (
+                         <Button variant="outline" size="sm" onClick={() => handleSetFileStatus('in-review')}>
+                            <RotateCcw className="mr-2 h-4 w-4" /> Revert to In Review
+                        </Button>
+                    )}
+                    {canMarkRequiresAction && (
+                        <Button variant="destructive" size="sm" onClick={() => handleSetFileStatus('requires-action')}>
+                            <XCircle className="mr-2 h-4 w-4" /> Mark Requires Action
+                        </Button>
+                    )}
+                    {canApproveFile && (
+                        <Button variant="default" size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => handleSetFileStatus('approved')}>
+                            <CheckCircle className="mr-2 h-4 w-4" /> Approve Entire File
+                        </Button>
+                    )}
+                     {!canApproveFile && !canMarkRequiresAction && !canRevertToInReview && safetyFile.status !== 'pending' && (
+                        <p className="text-sm text-muted-foreground">No overall file actions available based on current document statuses.</p>
+                    )}
+                     {safetyFile.status === 'pending' && (
+                        <p className="text-sm text-muted-foreground">File is pending initial contractor uploads.</p>
+                    )}
+                </CardFooter>
+            )}
           </Card>
 
           <Card className="shadow-lg">
@@ -263,6 +339,9 @@ export default function SafetyFileDetailPage() {
                 }
                 return <DocumentReviewItem key={reqDoc.id} requiredDoc={reqDoc} uploadedDoc={uploadedDoc} onReview={handleDocumentReview} />;
               })}
+              {safetyFile.requiredDocuments.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">No documents are required for this safety file.</p>
+              )}
             </CardContent>
           </Card>
           
@@ -327,7 +406,3 @@ export default function SafetyFileDetailPage() {
     </div>
   );
 }
-
-    
-
-    
