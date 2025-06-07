@@ -101,16 +101,33 @@ export interface IncidentReport {
   projectName?: string; // Optional: for display
 }
 
-// AI Audit Output Type - ensure it's here and updated
+// AI Audit Output Type
 import type { z } from 'genkit';
-import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file'; // Adjust path if needed
+import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file';
 
-// This re-declaration is for intellisense and type usage in components.
-// The actual Zod schema is in the flow file.
 export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
   missingDocuments: z.array(z.string()),
   errors: z.array(z.object({ documentName: z.string(), errorDescription: z.string() })),
   expiredDocuments: z.array(z.string()),
   complianceScore: z.number().min(0).max(100).optional(),
+  suggestedActions: z.array(z.object({
+    for: z.enum(['contractor', 'auditor']),
+    description: z.string(),
+  })).optional(),
 });
 export type AutoAuditSafetyFileOutput = z.infer<typeof AutoAuditSafetyFileOutputSchemaForTypes>;
+
+
+// AI Document Summarization Output Type
+import type { SummarizeDocumentContentOutputSchema as ActualSummarizeDocumentContentOutputSchema } from '@/ai/flows/summarize-document-content-flow';
+
+export const SummarizeDocumentContentOutputSchemaForTypes = z.object({
+  summary: z.string().describe('A concise summary of the document, highlighting key safety points, action items, or critical information.'),
+  documentPurpose: z.string().describe('A single sentence describing the primary purpose of this document.'),
+  keyEntities: z.array(z.object({
+    type: z.string().describe('e.g., Date, Regulation, Person, Organization, Location, Safety Equipment'),
+    value: z.string().describe('The extracted entity text.')
+  })).describe('Key entities extracted from the document content.'),
+  potentialComplianceIssues: z.array(z.string()).describe('A list of potential compliance issues, missing standard safety statements, or areas needing attention based on the document text.')
+});
+export type SummarizeDocumentContentOutput = z.infer<typeof SummarizeDocumentContentOutputSchemaForTypes>;

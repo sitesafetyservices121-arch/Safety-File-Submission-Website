@@ -3,13 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Check, X, Download, Eye, Sparkles, RefreshCw, CalendarClock } from 'lucide-react';
-import type { RequiredDocument, UploadedDocument } from '@/types';
+import { FileText, Check, X, Download, Eye, Sparkles, RefreshCw, CalendarClock, AlertTriangle as AlertIcon, Info, ListChecks, SearchCheck } from 'lucide-react';
+import type { RequiredDocument, UploadedDocument, SummarizeDocumentContentOutput } from '@/types';
 import { RejectionReasonDialog } from './rejection-reason-dialog';
 import { summarizeDocumentContent, SummarizeDocumentContentInput } from '@/ai/flows/summarize-document-content-flow';
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 interface DocumentReviewItemProps {
   requiredDoc: RequiredDocument;
@@ -19,8 +20,8 @@ interface DocumentReviewItemProps {
 
 export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentReviewItemProps) {
   const [isRejectionDialogOpen, setIsRejectionDialogOpen] = useState(false);
-  const [isSummarizing, setIsSummarizing] = useState(false);
-  const [summary, setSummary] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [aiAnalysisResult, setAiAnalysisResult] = useState<SummarizeDocumentContentOutput | null>(null);
   const [expiryStatus, setExpiryStatus] = useState<{ text: string; variant: "default" | "secondary" | "destructive" | "outline", className?: string } | null>(null);
   const { toast } = useToast();
 
@@ -30,7 +31,6 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
       const today = new Date();
       const thirtyDaysFromNow = new Date(new Date().setDate(today.getDate() + 30));
       
-      // Normalize dates to avoid time-of-day issues in comparison
       today.setHours(0, 0, 0, 0); 
       expiry.setHours(0, 0, 0, 0);
       thirtyDaysFromNow.setHours(0,0,0,0);
@@ -73,22 +73,20 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
     }
   };
 
-  const handleSummarizeDocument = async () => {
+  const handleAnalyzeDocument = async () => {
     if (!uploadedDoc) return;
-    setIsSummarizing(true);
-    // Do not clear previous summary immediately, only on success or if user explicitly wants to "refresh"
-    // setSummary(null); 
-
-    const mockDocumentText = `This is the ${uploadedDoc.fileName}. It details critical safety procedures for project operations. 
-    Key sections include: 
-    1. Hazard Identification and Risk Assessment. 
-    2. Emergency Response Plan including evacuation routes and assembly points. 
-    3. Personal Protective Equipment (PPE) requirements for all personnel on site. 
-    4. Incident Reporting procedures. 
-    5. Safety meeting schedules and documentation.
-    All staff must undergo training on this document before commencing work. Regular audits will be performed to ensure compliance.
-    The document expiry for ${uploadedDoc.fileName} is ${uploadedDoc.expiryDate ? new Date(uploadedDoc.expiryDate).toLocaleDateString() : 'not set'}.
-    Current status of ${uploadedDoc.fileName} is ${uploadedDoc.status}.`;
+    setIsAnalyzing(true);
+    
+    const mockDocumentText = `Document: ${uploadedDoc.fileName}. 
+    Purpose: This document outlines the comprehensive Site Safety Plan for the Alpha Site Construction project. 
+    It includes sections on hazard identification (see Section 2), emergency response procedures (Section 5, contact John Doe at 555-1234), 
+    and required Personal Protective Equipment (PPE) such as hard hats, safety goggles, and steel-toed boots. 
+    All personnel must complete the site induction (Ref: AMSA SHERQ Induction) before starting work. 
+    This plan was last reviewed on 2023-10-15 and complies with OHS Act Section 8. 
+    A key HIRA (Task HIRA and register) must be consulted for all high-risk activities. 
+    Equipment, like scaffolding, must be inspected daily as per CR 16(1).
+    ${uploadedDoc.expiryDate ? `This document's content might be affected by its expiry on ${new Date(uploadedDoc.expiryDate).toLocaleDateString()}.` : ''}
+    The current status is: ${uploadedDoc.status}.`;
     
     const input: SummarizeDocumentContentInput = {
       documentText: mockDocumentText, 
@@ -97,28 +95,28 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
 
     try {
       const result = await summarizeDocumentContent(input);
-      setSummary(result.summary);
+      setAiAnalysisResult(result);
       toast({
-        title: summary ? "AI Summary Refreshed" : "AI Summary Generated",
-        description: `Summary for ${uploadedDoc.fileName} is ready.`,
+        title: aiAnalysisResult ? "AI Analysis Refreshed" : "AI Analysis Complete",
+        description: `Analysis for ${uploadedDoc.fileName} is ready.`,
       });
     } catch (error) {
-      console.error("AI Summarization Error:", error);
+      console.error("AI Analysis Error:", error);
+      setAiAnalysisResult(null); // Clear previous results on error
       toast({
-        title: "AI Summarization Failed",
-        description: "Could not generate summary for the document.",
+        title: "AI Analysis Failed",
+        description: "Could not analyze the document.",
         variant: "destructive",
       });
     } finally {
-      setIsSummarizing(false);
+      setIsAnalyzing(false);
     }
   };
 
   const documentStatusText = uploadedDoc ? uploadedDoc.status.replace('-', ' ') : 'Pending Upload';
 
   return (
-    <div className="flex flex-col p-4 border rounded-lg hover:shadow-md transition-shadow bg-card-foreground/5 space-y-3">
-      {/* Top section: Doc Info & Expiry */}
+    <div className="flex flex-col p-4 border rounded-lg hover:shadow-md transition-shadow bg-card-foreground/10 space-y-3">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-2">
         <div className="flex-1">
           <div className="flex items-center mb-1 gap-2 flex-wrap">
@@ -137,11 +135,10 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
         </Badge>
       </div>
 
-      {/* Uploaded Doc Details & Actions */}
       {uploadedDoc && (
-        <div className="border-t border-border/50 pt-3 space-y-3">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-2">
-                <div>
+        <div className="border-t border-border/50 pt-3 space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-x-4 gap-y-2">
+                <div className="flex-grow">
                     <p className="text-sm font-medium text-foreground">File: {uploadedDoc.fileName}</p>
                     <p className="text-xs text-muted-foreground">Uploaded: {new Date(uploadedDoc.uploadedAt).toLocaleString()}</p>
                     {uploadedDoc.status === 'rejected' && uploadedDoc.rejectionReason && (
@@ -151,7 +148,7 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
                         <p className="text-xs text-green-500 mt-1">Approved: {new Date(uploadedDoc.reviewedAt).toLocaleString()}</p>
                     )}
                 </div>
-                <div className="flex items-center gap-2 flex-wrap sm:justify-end w-full sm:w-auto">
+                <div className="flex items-center gap-2 flex-wrap sm:justify-end w-full sm:w-auto self-start sm:self-center">
                     <Button variant="outline" size="sm" asChild>
                         <a href={uploadedDoc.fileUrl} target="_blank" rel="noopener noreferrer" title="View Document">
                         <Eye className="mr-2 h-4 w-4" /> View
@@ -175,26 +172,55 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
                 </div>
             </div>
         
-            {/* AI Summarization Section */}
             <div className="border-t border-border/50 pt-3">
                  <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={handleSummarizeDocument} 
-                    disabled={isSummarizing}
-                    className="w-full sm:w-auto"
+                    onClick={handleAnalyzeDocument} 
+                    disabled={isAnalyzing}
+                    className="w-full sm:w-auto mb-3"
                 >
-                    {isSummarizing ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                    {isSummarizing ? 'Summarizing...' : (summary ? 'Refresh AI Summary' : 'Summarize with AI')}
+                    {isAnalyzing ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    {isAnalyzing ? 'Analyzing...' : (aiAnalysisResult ? 'Refresh AI Analysis' : 'Analyze with AI')}
                 </Button>
 
-                {summary && !isSummarizing && (
-                    <Alert className="mt-3 animate-in fade-in-50 duration-300">
-                    <Sparkles className="h-4 w-4" />
-                    <AlertTitle className="font-semibold">AI Document Summary</AlertTitle>
-                    <AlertDescription className="text-sm whitespace-pre-wrap">
-                        {summary}
-                    </AlertDescription>
+                {aiAnalysisResult && !isAnalyzing && (
+                    <Alert className="mt-3 animate-in fade-in-50 duration-300 bg-background/30">
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        <AlertTitle className="font-semibold text-primary">AI Document Analysis</AlertTitle>
+                        <AlertDescription className="text-sm space-y-3 mt-2">
+                            <div>
+                                <h5 className="font-medium text-foreground flex items-center"><Info className="h-4 w-4 mr-2 text-primary/80" />Purpose:</h5>
+                                <p className="text-muted-foreground pl-6">{aiAnalysisResult.documentPurpose}</p>
+                            </div>
+                            <Separator className="my-2" />
+                             <div>
+                                <h5 className="font-medium text-foreground flex items-center"><ListChecks className="h-4 w-4 mr-2 text-primary/80" />Key Entities:</h5>
+                                {aiAnalysisResult.keyEntities.length > 0 ? (
+                                <ul className="list-disc list-inside pl-6 text-muted-foreground space-y-1">
+                                    {aiAnalysisResult.keyEntities.map((entity, index) => (
+                                    <li key={`entity-${index}`}><strong>{entity.type}:</strong> {entity.value}</li>
+                                    ))}
+                                </ul>
+                                ) : <p className="pl-6 text-muted-foreground italic">No specific key entities identified by AI.</p>}
+                            </div>
+                            <Separator className="my-2" />
+                            <div>
+                                <h5 className="font-medium text-foreground flex items-center"><AlertIcon className="h-4 w-4 mr-2 text-destructive" />Potential Issues/Observations:</h5>
+                                 {aiAnalysisResult.potentialComplianceIssues.length > 0 ? (
+                                <ul className="list-disc list-inside pl-6 text-muted-foreground space-y-1">
+                                    {aiAnalysisResult.potentialComplianceIssues.map((issue, index) => (
+                                    <li key={`issue-${index}`}>{issue}</li>
+                                    ))}
+                                </ul>
+                                ) : <p className="pl-6 text-muted-foreground italic">No immediate potential issues flagged by AI.</p>}
+                            </div>
+                             <Separator className="my-2" />
+                            <div>
+                                <h5 className="font-medium text-foreground flex items-center"><SearchCheck className="h-4 w-4 mr-2 text-primary/80" />Summary:</h5>
+                                <p className="text-muted-foreground pl-6 whitespace-pre-wrap">{aiAnalysisResult.summary}</p>
+                            </div>
+                        </AlertDescription>
                     </Alert>
                 )}
             </div>
@@ -209,4 +235,3 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
     </div>
   );
 }
-
