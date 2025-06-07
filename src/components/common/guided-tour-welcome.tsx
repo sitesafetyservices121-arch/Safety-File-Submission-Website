@@ -59,7 +59,7 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
             Welcome, {roleName}!
           </AlertDialogTitle>
           <AlertDialogDescription className="pt-2 text-base">
-            I'm your AI assistant for RAK-Safety Support Services. Here’s a quick overview of what you can do (and what's coming!):
+            I'm your AI assistant for RAK-efile.online, powered by RAK-Safety Support Services. Here’s a quick overview of what you can do (and what's coming!):
           </AlertDialogDescription>
         </AlertDialogHeader>
         
