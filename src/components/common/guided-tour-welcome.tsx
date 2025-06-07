@@ -10,7 +10,7 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { Bot, LayoutDashboard, FolderKanban, Users, ShieldAlert, AlertTriangle as IncidentIcon, Sparkles, Bell, MessageSquare, DatabaseZap, BookCheck, BarChart3, Settings2, Zap } from 'lucide-react';
+import { Bot, LayoutDashboard, FolderKanban, Users, ShieldAlert, AlertTriangle as IncidentIcon, Sparkles, Bell, MessageSquare, DatabaseZap, BookCheck, BarChart3, Settings2, Zap, SearchCheck } from 'lucide-react';
 import type { UserRole } from '@/types';
 
 interface GuidedTourWelcomeProps {
@@ -24,7 +24,7 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
     { icon: LayoutDashboard, title: "Dashboard", text: "Your main hub for pending actions, approved files, and compliance overview." },
     { icon: FolderKanban, title: "Safety Files", text: "View files assigned to you, upload required documents, and track their status." },
     { icon: Users, title: "Employees", text: "Manage your team's compliance, track medical and induction expiries." },
-    { icon: IncidentIcon, title: "Incident Reporting", text: "Report any safety incidents quickly and efficiently." },
+    { icon: IncidentIcon, title: "Incident Reporting", text: "Report safety incidents with AI-powered classification suggestions to ensure accuracy." },
     { icon: ShieldAlert, title: "Expiry Tracking", text: "Get a central view of all expiring items for your employees and documents." },
     { icon: Bell, title: "Notifications", text: "Receive real-time updates for document approvals, rejections, and messages." },
     { icon: MessageSquare, title: "Direct Communication", text: "Use live chat within safety files to instantly communicate with your auditor." },
@@ -34,9 +34,10 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
 
   const auditorFeatures = [
     { icon: LayoutDashboard, title: "Dashboard", text: "See files needing review, overdue items, and manage contractor activity." },
-    { icon: FolderKanban, title: "Safety Files", text: "Create new files, review contractor submissions, approve or reject documents." },
-    { icon: Sparkles, title: "AI Audits", text: "Leverage AI to auto-audit safety files for common issues from the file detail page. The AI Auditing Center shows recent AI activity." },
-    { icon: IncidentIcon, title: "Incident Reporting", text: "Monitor all reported incidents and add remarks." },
+    { icon: FolderKanban, title: "Safety Files", text: "Create new files, review contractor submissions, approve/reject individual documents, and manage overall file approval." },
+    { icon: Sparkles, title: "AI Audits", text: "Leverage AI to auto-audit safety files, get a comprehensive compliance score, identify issues, and receive actionable suggestions." },
+    { icon: SearchCheck, title: "AI Document Analysis", text: "Perform in-depth AI analysis on individual documents to extract purpose, key entities, potential compliance issues, and a concise summary, speeding up your review process." },
+    { icon: IncidentIcon, title: "Incident Reporting", text: "Monitor all reported incidents, view AI-assisted classification details, and add your remarks for investigation." },
     { icon: ShieldAlert, title: "Expiry Tracking", text: "Oversee all expiring documents and certifications across projects." },
     { icon: Users, title: "Employees", text: "View employee compliance records across all contractors." },
     { icon: Bell, title: "Notification System", text: "Get notified about new submissions, overdue items, and contractor messages." },
@@ -59,7 +60,7 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
             Welcome, {roleName}!
           </AlertDialogTitle>
           <AlertDialogDescription className="pt-2 text-base">
-            I'm your AI assistant for RAK-efile.online, powered by RAK-Safety Support Services. Here’s a quick overview of what you can do (and what's coming!):
+            Welcome to RAK-efile.online, powered by RAK-Safety Support Services! I'm your AI assistant, here to guide you. Explore these powerful features (and get a sneak peek at what's coming!):
           </AlertDialogDescription>
         </AlertDialogHeader>
         
@@ -74,6 +75,9 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
             </div>
           ))}
         </div>
+        <p className="text-sm text-muted-foreground text-center px-6 pb-2">
+          We're constantly innovating to make your safety management easier and more effective. Enjoy exploring!
+        </p>
 
         <AlertDialogFooter>
           <AlertDialogAction onClick={onDismiss} className="w-full sm:w-auto">
