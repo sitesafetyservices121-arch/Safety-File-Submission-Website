@@ -5,7 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton } from '@/components/ui/sidebar';
-import { LayoutDashboard, FolderKanban, Users, FileText, Briefcase, UserCheck, ShieldAlert, Bot, AlertTriangle as IncidentIcon, BookMarked } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Users, FileText, Briefcase, UserCheck, ShieldAlert, Bot, AlertTriangle as IncidentIcon, BookMarked, BookOpenCheck } from 'lucide-react';
 import type { UserRole } from '@/types';
 
 interface NavItem {
@@ -34,6 +34,7 @@ const navItems: NavItem[] = [
   { href: '/training-records', label: 'Training Records', icon: BookMarked, roles: ['auditor', 'contractor'] },
   { href: '/incident-reporting', label: 'Incident Reporting', icon: IncidentIcon, roles: ['auditor', 'contractor'] },
   { href: '/expiry-tracking', label: 'Expiry Tracking', icon: ShieldAlert, roles: ['auditor', 'contractor'] },
+  { href: '/ohs-act', label: 'OHS Act', icon: BookOpenCheck, roles: ['auditor', 'contractor'] },
 ];
 
 interface SidebarNavProps {
