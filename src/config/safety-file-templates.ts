@@ -79,3 +79,4 @@ export const SAFETY_FILE_TEMPLATES: SafetyFileTemplate[] = [
     ],
   },
 ];
+
