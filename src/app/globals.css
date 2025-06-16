@@ -102,9 +102,7 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   .dark body {
-    background-image:
-      radial-gradient(ellipse 60% 90% at top left, hsl(var(--dark-primary) / 0.12) 0%, transparent 70%),
-      radial-gradient(ellipse 60% 90% at bottom right, hsl(var(--dark-accent) / 0.15) 0%, transparent 70%);
-    background-color: hsl(var(--dark-background)); /* Ensure solid base color */
+    /* Simplified background: Removed background-image property */
+    background-color: hsl(var(--dark-background)); 
   }
 }
