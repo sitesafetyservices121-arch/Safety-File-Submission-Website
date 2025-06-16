@@ -14,7 +14,7 @@ export default function LoginPage() {
         </div>
         <CardTitle className="font-headline text-3xl">Welcome</CardTitle>
         <CardDescription>
-          Sign in to RAK-efile.online to manage your safety files and ensure OHS compliance.
+          Sign in to Site Safety Services (sitesafetyservices.online) to manage your safety files and ensure OHS compliance.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 space-y-4">
@@ -35,3 +35,4 @@ export default function LoginPage() {
     </Card>
   );
 }
+

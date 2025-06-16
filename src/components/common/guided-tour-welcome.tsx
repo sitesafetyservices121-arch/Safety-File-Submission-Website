@@ -29,8 +29,8 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
     { icon: ShieldAlert, title: "Expiry Tracking", text: "Never miss an important date! Track all upcoming expiries for your team's certifications and safety documents in one place." },
     { icon: Bell, title: "Instant Notifications", text: "Stay instantly updated on your safety file progress with real-time alerts for approvals, rejections, and messages from your auditor." },
     { icon: MessageSquare, title: "Direct Auditor Chat", text: "Need to ask your auditor a question? Use the live chat within each safety file for quick and clear communication." },
-    { icon: BookCheck, title: "Document Versioning", text: "Keep track of different versions of your uploaded documents.", isComingSoon: true },
-    { icon: DatabaseZap, title: "Offline Access", text: "Access key safety information even when you're offline.", isComingSoon: true },
+    { icon: BookCheck, title: "Document Versioning (Coming Soon!)", text: "Keep track of different versions of your uploaded documents.", isComingSoon: true },
+    { icon: DatabaseZap, title: "Offline Access (Coming Soon!)", text: "Access key safety information even when you're offline.", isComingSoon: true },
   ];
 
   const auditorFeatures = [
@@ -43,10 +43,10 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
     { icon: Users, title: "Contractor Employee Records", text: "View employee compliance records (like medicals and inductions) for all contractors you manage." },
     { icon: Bell, title: "Real-Time Notification System", text: "Get instantly notified about new submissions from contractors, overdue items, and any messages requiring your attention." },
     { icon: MessageSquare, title: "Direct Contractor Chat", text: "Chat live with contractors directly within each safety file to resolve queries quickly and keep projects moving." },
-    { icon: Zap, title: "Bulk Actions", text: "Perform actions on multiple documents or files at once, saving you even more time.", isComingSoon: true },
-    { icon: BarChart3, title: "Advanced Reporting", text: "Look forward to detailed compliance reports and analytics to track safety performance across projects.", isComingSoon: true },
-    { icon: Settings2, title: "Configurable Workflows", text: "Customize review and approval steps for different types of projects or document sets.", isComingSoon: true },
-    { icon: Sparkles, title: "AI Risk Prediction", text: "Imagine AI helping predict potential safety risks based on data and trends! That's on our radar.", isComingSoon: true },
+    { icon: Zap, title: "Bulk Actions (Coming Soon!)", text: "Perform actions on multiple documents or files at once, saving you even more time.", isComingSoon: true },
+    { icon: BarChart3, title: "Advanced Reporting (Coming Soon!)", text: "Look forward to detailed compliance reports and analytics to track safety performance across projects.", isComingSoon: true },
+    { icon: Settings2, title: "Configurable Workflows (Coming Soon!)", text: "Customize review and approval steps for different types of projects or document sets.", isComingSoon: true },
+    { icon: Sparkles, title: "AI Risk Prediction (Coming Soon!)", text: "Imagine AI helping predict potential safety risks based on data and trends! That's on our radar.", isComingSoon: true },
   ];
 
 
@@ -62,7 +62,7 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
             Welcome, {roleName}!
           </AlertDialogTitle>
           <AlertDialogDescription className="pt-2 text-base">
-            Hello! I'm your AI assistant from RAK-Safety Support Services, here to give you a quick tour of RAK-efile.online. This platform is packed with tools to make safety management simpler and smarter for you. Let's see what you can do:
+            Hello! I'm your AI assistant from Site Safety Services Support, here to give you a quick tour of Site Safety Services (sitesafetyservices.online). This platform is packed with tools to make safety management simpler and smarter for you. Let's see what you can do:
           </AlertDialogDescription>
         </AlertDialogHeader>
         
@@ -71,9 +71,7 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
             <div key={feature.title} className="flex items-start p-3 rounded-md bg-muted/50">
               <feature.icon className="h-5 w-5 text-primary mr-3 mt-1 flex-shrink-0" />
               <div>
-                <h4 className="font-semibold text-foreground">{feature.title}
-                  {feature.isComingSoon && <span className="text-xs font-normal text-primary/80 ml-1">(Coming Soon!)</span>}
-                </h4>
+                <h4 className="font-semibold text-foreground">{feature.title}</h4>
                 <p className="text-sm text-muted-foreground">{feature.text}</p>
               </div>
             </div>
@@ -92,3 +90,4 @@ export function GuidedTourWelcome({ isOpen, onDismiss, userRole }: GuidedTourWel
     </AlertDialog>
   );
 }
+
