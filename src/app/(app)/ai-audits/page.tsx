@@ -2,18 +2,11 @@
 "use client";
 import React, { useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from '@/components/ui/button';
-import { Bot, ListChecks, ShieldAlert, Info } from 'lucide-react';
+import { Bot, Zap, Target, SearchCheck, TrendingUp, ClipboardCheck, ShieldPlus } from 'lucide-react';
 import { PageHeader } from '@/components/common/page-header';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { UserRole } from '@/types';
-
-// Mock recent AI audit summaries
-const mockRecentAudits = [
-  { id: 'audit001', safetyFileId: 'sf001', projectName: 'Alpha Site Construction', date: new Date(Date.now() - 1000*60*60*2).toISOString(), findings: { missing: 1, errors: 0, expired: 0 } },
-  { id: 'audit002', safetyFileId: 'sf003', projectName: 'Gamma Pipeline Inspection', date: new Date(Date.now() - 1000*60*60*24).toISOString(), findings: { missing: 0, errors: 2, expired: 1 } },
-];
+import { Separator } from '@/components/ui/separator';
 
 export default function AiAuditsPage() {
   const router = useRouter();
@@ -29,61 +22,83 @@ export default function AiAuditsPage() {
     <div>
       <PageHeader 
         title="AI Auditing Center"
-        description="Review AI-powered audit reports and insights for safety files."
+        description="Learn how our intelligent AI auditor enhances safety compliance and efficiency."
       />
-
-      <Card className="shadow-lg mb-8">
-        <CardHeader>
-          <CardTitle className="flex items-center"><Info className="mr-2 h-5 w-5 text-primary" /> How AI Auditing Works</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Our AI auto-auditing tool helps you quickly identify potential issues in safety files. 
-            It checks for missing documents, common errors, and expired certifications.
-            You can run an AI audit directly from any safety file's detail page. 
-            This page provides an overview of recent AI audit activities.
-          </p>
-        </CardContent>
-      </Card>
 
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <ListChecks className="mr-2 h-5 w-5 text-primary" />
-            Recent AI Audit Summaries
+          <CardTitle className="flex items-center text-2xl">
+            <Bot className="mr-3 h-7 w-7 text-primary" /> The Power of AI Auditing
           </CardTitle>
-          <CardDescription>Overview of the latest AI-assisted audits.</CardDescription>
+          <CardDescription className="text-base">
+            Discover how Site Safety Services's intelligent AI auditor streamlines your safety compliance process, saving time and improving accuracy.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          {mockRecentAudits.length > 0 ? (
-            <ul className="space-y-4">
-              {mockRecentAudits.map(audit => (
-                <li key={audit.id} className="p-4 border rounded-lg bg-card-foreground/5">
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center">
-                    <div>
-                      <h4 className="font-semibold">{audit.projectName}</h4>
-                      <p className="text-xs text-muted-foreground">Audited: {new Date(audit.date).toLocaleString()}</p>
-                    </div>
-                    <Button variant="outline" size="sm" asChild className="mt-2 sm:mt-0">
-                      <Link href={`/safety-files/${audit.safetyFileId}#ai-audit`}>View Full Report</Link>
-                    </Button>
-                  </div>
-                  <div className="mt-2 flex gap-4 text-sm">
-                    {audit.findings.missing > 0 && <span className="text-yellow-500 flex items-center"><Bot className="h-4 w-4 mr-1" /> Missing: {audit.findings.missing}</span>}
-                    {audit.findings.errors > 0 && <span className="text-red-500 flex items-center"><ShieldAlert className="h-4 w-4 mr-1" /> Errors: {audit.findings.errors}</span>}
-                    {audit.findings.expired > 0 && <span className="text-destructive flex items-center"><ShieldAlert className="h-4 w-4 mr-1" /> Expired: {audit.findings.expired}</span>}
-                    {audit.findings.missing === 0 && audit.findings.errors === 0 && audit.findings.expired === 0 && (
-                        <span className="text-green-500">No critical issues found by AI.</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">No recent AI audits to display. Run an audit from a safety file page.</p>
-          )}
+        <CardContent className="space-y-6 pt-4">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <Zap className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Unmatched Speed & Efficiency</h4>
+                <p className="text-sm text-muted-foreground">AI processes safety files in minutes, not hours. This dramatically accelerates your review cycles, reduces bottlenecks, and helps get projects compliant and operational faster.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <Target className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Consistent & Accurate Reviews</h4>
+                <p className="text-sm text-muted-foreground">Eliminate human oversight and subjectivity. Our AI applies standardized checks meticulously to every document, ensuring each file is assessed against the same comprehensive criteria, every single time.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <SearchCheck className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Proactive Issue Detection</h4>
+                <p className="text-sm text-muted-foreground">Instantly flag missing documents, identify expired certifications (like medicals or COIDA letters), and spot common errors or omissions before they escalate into critical problems on site.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <TrendingUp className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Objective Compliance Scoring</h4>
+                <p className="text-sm text-muted-foreground">Receive an instant, data-driven compliance score for each safety file. This provides a clear, quantifiable measure of its completeness, adherence to requirements, and overall readiness.</p>
+              </div>
+            </div>
+            
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <ClipboardCheck className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Empower Human Auditors</h4>
+                <p className="text-sm text-muted-foreground">By automating routine and time-consuming checks, the AI frees up your skilled human auditors to focus on complex, high-risk areas, conduct thorough site-specific assessments, and provide valuable mentorship to contractors.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
+              <ShieldPlus className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div>
+                <h4 className="font-semibold text-lg text-foreground">Enhanced Safety Outcomes</h4>
+                <p className="text-sm text-muted-foreground">More complete, accurate, and timely safety files directly contribute to a safer working environment for everyone. This helps in reducing incidents, minimizing risks, and protecting your workforce and assets.</p>
+              </div>
+            </div>
+          </div>
+          
+          <Separator className="my-6" />
+          
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">
+              Our AI Auditor is designed to be a powerful assistant in your safety management toolkit.
+              While it automates many critical checks, the final approval and nuanced judgment always rest with the human auditor.
+            </p>
+            <p className="text-sm text-muted-foreground mt-2">
+              You can trigger an AI audit for any safety file directly from its detail page to leverage these insights.
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>
   );
 }
+
