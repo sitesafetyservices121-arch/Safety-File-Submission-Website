@@ -26,7 +26,7 @@ export default function AiAuditsPage() {
   }, [router]);
 
   return (
-    <div className="animate-in fade-in-50 duration-500">
+    <div>
       <PageHeader 
         title="AI Auditing Center"
         description="Review AI-powered audit reports and insights for safety files."

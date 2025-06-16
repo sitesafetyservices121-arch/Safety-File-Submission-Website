@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,7 +18,7 @@ export default function CreateSafetyFilePage() {
   }, [router]);
 
   return (
-    <div className="animate-in fade-in-50 duration-500">
+    <div>
       <PageHeader
         title="Create New Safety File"
         description="Define project details and required documents for a new safety file."

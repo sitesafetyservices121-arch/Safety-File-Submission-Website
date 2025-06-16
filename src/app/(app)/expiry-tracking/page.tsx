@@ -127,7 +127,7 @@ export default function ExpiryTrackingPage() {
   };
 
   return (
-    <div className="animate-in fade-in-50 duration-500">
+    <div>
       <PageHeader title="Expiry Tracking" description="Monitor upcoming and past expiry dates for documents and certifications." />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">

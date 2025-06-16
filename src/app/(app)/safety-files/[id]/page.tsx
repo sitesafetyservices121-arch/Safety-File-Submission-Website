@@ -354,7 +354,7 @@ export default function SafetyFileDetailPage() {
 
 
   return (
-    <div className="animate-in fade-in-50 duration-500 space-y-8">
+    <div className="space-y-8">
       <PageHeader 
         title={safetyFile.projectName}
         description={`Safety File ID: ${safetyFile.id} | Contractor: ${safetyFile.contractorName} ${safetyFile.departmentId ? `(${safetyFile.departmentId})` : ''}`}

@@ -128,7 +128,7 @@ export default function DashboardPage() {
 
 
   return (
-    <div className="animate-in fade-in-50 duration-500">
+    <div>
       {userRole && <GuidedTourWelcome isOpen={showTour} onDismiss={handleDismissTour} userRole={userRole} />}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
         <h1 className="text-3xl font-headline font-semibold tracking-tight">{dashboardTitle}</h1>
