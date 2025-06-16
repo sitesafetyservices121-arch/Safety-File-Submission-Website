@@ -166,6 +166,7 @@ export default function SafetyFilesPage() {
               <TableRow>
                 <TableHead>Project Name</TableHead>
                 <TableHead>Contractor</TableHead>
+                {userRole !== 'contractor' || !localStorage.getItem('userDepartmentId') && <TableHead>Department</TableHead>}
                 <TableHead>Status</TableHead>
                 <TableHead>Compliance Score</TableHead>
                 <TableHead>Last Updated</TableHead>
@@ -177,6 +178,7 @@ export default function SafetyFilesPage() {
                 <TableRow key={file.id}>
                   <TableCell className="font-medium">{file.projectName}</TableCell>
                   <TableCell>{file.contractorName}</TableCell>
+                  {userRole !== 'contractor' || !localStorage.getItem('userDepartmentId') && <TableCell>{file.departmentId || 'N/A'}</TableCell>}
                   <TableCell>
                     <Badge variant={getStatusBadgeVariant(file.status)} className="capitalize flex items-center min-w-[130px] justify-center py-1">
                       <FileStatusIcon status={file.status} />
@@ -205,8 +207,8 @@ export default function SafetyFilesPage() {
                 </TableRow>
               )) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center h-24">
-                    No safety files found matching your criteria.
+                  <TableCell colSpan={userRole !== 'contractor' || !localStorage.getItem('userDepartmentId') ? 7 : 6} className="text-center h-24">
+                    No safety files found matching your criteria{localStorage.getItem('userDepartmentName') ? ` for ${localStorage.getItem('userDepartmentName')}` : ''}.
                   </TableCell>
                 </TableRow>
               )}

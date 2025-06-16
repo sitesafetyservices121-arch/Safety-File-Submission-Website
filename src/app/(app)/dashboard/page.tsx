@@ -83,17 +83,30 @@ export default function DashboardPage() {
 
   const actionableFilesForDisplay = useMemo(() => {
     let files: Partial<SafetyFile>[] = [];
+    // Demo contractor ID for BuildWell Ltd.
+    const demoContractorId = 'C001'; 
     if (userRole === 'contractor' && userDepartmentId) {
       files = mockDashboardData.auditor.actionableFiles.filter(
-        file => file.contractorId === 'C001' && file.departmentId === userDepartmentId
+        file => file.contractorId === demoContractorId && file.departmentId === userDepartmentId
       );
     } else if (userRole === 'auditor') {
       files = mockDashboardData.auditor.actionableFiles;
     }
+    // If contractor but no specific department, they might see all files for their company (not implemented for C001 in this demo)
+    // or this list remains empty if no department-less files match C001.
+    // For this demo, C001 is always associated with a department.
     return files;
   }, [userRole, userDepartmentId]);
 
-  const filesToReviewCount = userRole === 'contractor' ? actionableFilesForDisplay.length : data.filesToReview;
+  const filesToReviewCount = useMemo(() => {
+    if (userRole === 'contractor') {
+      return actionableFilesForDisplay.length;
+    } else if (userRole === 'auditor') {
+      return data.filesToReview || 0;
+    }
+    return 0;
+  }, [userRole, actionableFilesForDisplay, data.filesToReview]);
+
 
   const contractorChartData = useMemo(() => [
     { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
@@ -183,7 +196,7 @@ export default function DashboardPage() {
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No files currently awaiting your review in this department.</p>
+                  <p className="text-sm text-muted-foreground">No files currently awaiting your review {userDepartmentName ? `in ${userDepartmentName}` : 'for your company'}.</p>
                 )}
               </CardContent>
             </Card>
@@ -194,7 +207,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{data.pendingActions}</div>
-                <p className="text-xs text-muted-foreground">Documents requiring your attention</p>
+                <p className="text-xs text-muted-foreground">Documents requiring your attention{userDepartmentName ? ` in ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
             <Card className="shadow-lg hover:shadow-primary/20 transition-shadow">
@@ -204,7 +217,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{data.approvedFiles}</div>
-                <p className="text-xs text-muted-foreground">Safety files fully compliant</p>
+                <p className="text-xs text-muted-foreground">Safety files fully compliant{userDepartmentName ? ` in ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
             <Card className="shadow-lg hover:shadow-destructive/20 transition-shadow">
@@ -214,7 +227,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{data.upcomingExpiries}</div>
-                <p className="text-xs text-muted-foreground">Documents nearing expiry date</p>
+                <p className="text-xs text-muted-foreground">Documents nearing expiry date{userDepartmentName ? ` for ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
           </>
@@ -237,7 +250,7 @@ export default function DashboardPage() {
                         <li key={file.id} className="p-2 rounded-md bg-muted/50 hover:bg-muted">
                           <Link href={`/safety-files/${file.id}`} className="block">
                             <div className="font-medium text-foreground group-hover:text-primary transition-colors">{file.projectName || 'Unnamed Project'}</div>
-                            <div className="text-xs text-muted-foreground mb-1">Contractor: {file.contractorName || 'N/A'}</div>
+                            <div className="text-xs text-muted-foreground mb-1">Contractor: {file.contractorName || 'N/A'} {file.departmentId ? `(${file.departmentId})` : ''}</div>
                             <Badge variant={getFileStatusBadgeVariant(file.status)} className="capitalize text-xs px-1.5 py-0.5 h-auto">
                               <FileStatusIcon status={file.status} />
                               {file.status?.replace('-', ' ') || 'Unknown'}
@@ -364,4 +377,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
