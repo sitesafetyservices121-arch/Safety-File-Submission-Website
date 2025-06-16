@@ -72,8 +72,6 @@ export function DocumentUploadItem({ requiredDoc, uploadedDoc, onFileUpload }: D
       case 'uploaded': return { text: 'Pending Review', icon: <FileText className="h-4 w-4 text-yellow-500" />, color: 'bg-yellow-500' };
       case 'approved': return { text: 'Approved', icon: <CheckCircle2 className="h-4 w-4 text-green-500" />, color: 'bg-green-500' };
       case 'rejected': return { text: 'Rejected', icon: <XCircle className="h-4 w-4 text-red-500" />, color: 'bg-red-500' };
-      // 'expired' status is handled by expiryStatus badge now, but keeping for fallback if needed
-      // case 'expired': return { text: 'Expired', icon: <AlertTriangle className="h-4 w-4 text-red-700" />, color: 'bg-red-700' };
       default: return { text: 'Unknown', icon: <FileText className="h-4 w-4 text-muted-foreground" />, color: 'bg-gray-500' };
     }
   };
@@ -92,7 +90,7 @@ export function DocumentUploadItem({ requiredDoc, uploadedDoc, onFileUpload }: D
             </Badge>
           )}
         </div>
-        {requiredDoc.description && <p className="text-xs text-muted-foreground mb-1">{requiredDoc.description}</p>}
+        {/* Removed: requiredDoc.description */}
         {uploadedDoc?.fileName && <p className="text-xs text-muted-foreground">File: {uploadedDoc.fileName}</p>}
         {uploadedDoc?.status === 'rejected' && uploadedDoc.rejectionReason && (
           <p className="text-xs text-red-500 mt-1">Reason: {uploadedDoc.rejectionReason}</p>

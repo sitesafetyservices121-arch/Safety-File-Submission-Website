@@ -128,7 +128,7 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
               </Badge>
             )}
           </div>
-          {requiredDoc.description && <p className="text-xs text-muted-foreground mb-1">{requiredDoc.description}</p>}
+          {/* Removed: requiredDoc.description */}
         </div>
         <Badge variant={getStatusBadgeVariant(uploadedDoc?.status)} className="capitalize min-w-[100px] justify-center py-1 h-fit self-start sm:self-center">
           {documentStatusText}
