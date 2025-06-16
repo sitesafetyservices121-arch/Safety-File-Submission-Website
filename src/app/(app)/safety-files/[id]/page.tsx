@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
 import { DocumentReviewItem } from '@/components/safety-files/document-review-item';
 import { AiAuditSection } from '@/components/safety-files/ai-audit-section';
+import { AiAuditingBenefitsExplained } from '@/components/safety-files/ai-auditing-benefits-explained'; // New Import
 import { ChatInterface } from '@/components/chat/chat-interface';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
@@ -34,19 +35,19 @@ const mockSafetyFileAlpha: SafetyFile = {
   contractorId: 'C001',
   departmentId: 'DEPT_A',
   auditorId: 'A001',
-  status: 'in-review', // Should match the list view
-  projectName: 'Alpha Site Construction (Civils)', // Should match
+  status: 'in-review', 
+  projectName: 'Alpha Site Construction (Civils)', 
   contractorName: 'BuildWell Ltd.',
   auditorName: 'Jane Smith (Auditor)',
-  complianceScore: 75, // Should match
+  complianceScore: 75, 
   requiredDocuments: [...baseRequiredDocuments],
   uploadedDocuments: [
     { id: 'ud001-alpha', requiredDocumentId: 'rd001', fileName: 'Alpha_Site_Safety_Plan_v1.2.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString() },
     { id: 'ud002-alpha', requiredDocumentId: 'rd002', fileName: 'Alpha_Risk_Assessment_Final.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() },
-    // rd003 (Employee Induction Records) is missing for Alpha - Contributes to <100% score
-    { id: 'ud004-alpha', requiredDocumentId: 'rd004', fileName: 'Alpha_Med_Certs_Team.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 25).toISOString() }, // Expires in 25 days
-    // rd005 (Equipment Inspection Log) is missing for Alpha - Contributes to <100% score
-    { id: 'ud006-alpha', requiredDocumentId: 'rd006', fileName: 'Alpha_COIDA_Cert_Expired.pdf', fileUrl: '#', status: 'rejected', rejectionReason: "Certificate has expired. Please upload a current one.", uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), expiryDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 15).toISOString() }, // Expired 15 days ago - Contributes to 'rejected' and low score
+    // rd003 (Employee Induction Records) is missing for Alpha 
+    { id: 'ud004-alpha', requiredDocumentId: 'rd004', fileName: 'Alpha_Med_Certs_Team.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 25).toISOString() }, 
+    // rd005 (Equipment Inspection Log) is missing for Alpha 
+    { id: 'ud006-alpha', requiredDocumentId: 'rd006', fileName: 'Alpha_COIDA_Cert_Expired.pdf', fileUrl: '#', status: 'rejected', rejectionReason: "Certificate has expired. Please upload a current one.", uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), expiryDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 15).toISOString() }, 
     { id: 'ud007-alpha', requiredDocumentId: 'rd007', fileName: 'Alpha_Method_Statement_CraneLift.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 300).toISOString() },
   ],
   createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(), 
@@ -76,11 +77,11 @@ export default function SafetyFileDetailPage() {
     let fileToLoad: SafetyFile; 
     
     switch (id) {
-      case 'sf001': // Alpha Site Construction (Civils)
+      case 'sf001': 
         fileToLoad = JSON.parse(JSON.stringify(mockSafetyFileAlpha)); 
         break;
-      case 'sf002': // Beta Tower Maintenance
-        let fileToLoad_sf002 = JSON.parse(JSON.stringify(mockSafetyFileAlpha)); // Start with Alpha as base
+      case 'sf002': 
+        let fileToLoad_sf002 = JSON.parse(JSON.stringify(mockSafetyFileAlpha)); 
         fileToLoad_sf002.id = 'sf002';
         fileToLoad_sf002.projectId = 'P002';
         fileToLoad_sf002.contractorId = 'C002';
@@ -91,7 +92,7 @@ export default function SafetyFileDetailPage() {
         fileToLoad_sf002.complianceScore = 95;
         fileToLoad_sf002.requiredDocuments = [...baseRequiredDocuments];
         fileToLoad_sf002.updatedAt = new Date().toISOString();
-        fileToLoad_sf002.uploadedDocuments = [ // All documents approved for sf002
+        fileToLoad_sf002.uploadedDocuments = [ 
             { id: 'ud001-beta', requiredDocumentId: 'rd001', fileName: 'Beta_Site_Safety_Plan.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
             { id: 'ud002-beta', requiredDocumentId: 'rd002', fileName: 'Beta_Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
             { id: 'ud003-beta', requiredDocumentId: 'rd003', fileName: 'Beta_Induction_Records.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() },
@@ -102,26 +103,26 @@ export default function SafetyFileDetailPage() {
         ];
         fileToLoad = fileToLoad_sf002;
         break;
-      case 'sf003': // Gamma Pipeline Inspection (Civils)
+      case 'sf003': 
          let fileToLoad_sf003: SafetyFile = {
             id: 'sf003',
             projectId: 'P003',
-            contractorId: 'C001', // BuildWell Ltd.
-            departmentId: 'DEPT_A', // Civils
+            contractorId: 'C001', 
+            departmentId: 'DEPT_A', 
             auditorId: 'A001',
-            status: 'requires-action', // Matches user's table
-            projectName: 'Gamma Pipeline Inspection (Civils)', // Matches
+            status: 'requires-action', 
+            projectName: 'Gamma Pipeline Inspection (Civils)', 
             contractorName: 'BuildWell Ltd.',
             auditorName: 'Jane Smith (Auditor)',
-            complianceScore: 40, // Matches
+            complianceScore: 40, 
             requiredDocuments: [...baseRequiredDocuments],
             uploadedDocuments: [
                 { id: 'ud001-gamma', requiredDocumentId: 'rd001', fileName: 'Gamma_Site_Safety_Plan_v0.8.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000*60*60*24*2).toISOString() },
                 { id: 'ud002-gamma', requiredDocumentId: 'rd002', fileName: 'Gamma_Risk_Assessment_Incomplete.pdf', fileUrl: '#', status: 'rejected', rejectionReason: "Missing critical risk severities. Section 4 needs rework.", uploadedAt: new Date(Date.now() - 1000*60*60*24*3).toISOString(), reviewedAt: new Date().toISOString() },
                 // rd003 Employee Induction Records is MISSING for Gamma
-                { id: 'ud004-gamma', requiredDocumentId: 'rd004', fileName: 'Gamma_MedCerts.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000*60*60*24*1).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 50).toISOString() }, // Valid
+                { id: 'ud004-gamma', requiredDocumentId: 'rd004', fileName: 'Gamma_MedCerts.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000*60*60*24*1).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 50).toISOString() }, 
                 // rd005 Equipment Inspection Log is MISSING for Gamma
-                { id: 'ud006-gamma', requiredDocumentId: 'rd006', fileName: 'Gamma_COIDA_Expired.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000*60*60*24*4).toISOString(), expiryDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString() }, // Expired
+                { id: 'ud006-gamma', requiredDocumentId: 'rd006', fileName: 'Gamma_COIDA_Expired.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000*60*60*24*4).toISOString(), expiryDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString() }, 
                 { id: 'ud007-gamma', requiredDocumentId: 'rd007', fileName: 'Gamma_Method_Statement_Approved.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000*60*60*24*5).toISOString(), reviewedAt: new Date().toISOString() },
             ],
             createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString(),
@@ -129,7 +130,7 @@ export default function SafetyFileDetailPage() {
          };
          fileToLoad = fileToLoad_sf003;
         break;
-      case 'sf004': // Delta Site Prep
+      case 'sf004': 
         let fileToLoad_sf004 = JSON.parse(JSON.stringify(mockSafetyFileAlpha));
         fileToLoad_sf004.id = 'sf004';
         fileToLoad_sf004.projectId = 'P004';
@@ -140,16 +141,16 @@ export default function SafetyFileDetailPage() {
         fileToLoad_sf004.status = 'pending'; 
         fileToLoad_sf004.complianceScore = 10; 
         fileToLoad_sf004.requiredDocuments = [...baseRequiredDocuments];
-        fileToLoad_sf004.uploadedDocuments = []; // No documents uploaded
+        fileToLoad_sf004.uploadedDocuments = []; 
         fileToLoad_sf004.updatedAt = new Date().toISOString();
         fileToLoad = fileToLoad_sf004;
         break;
-      case 'sf005': // Omega Reactor Piping (Mechanical)
+      case 'sf005': 
         let fileToLoad_sf005: SafetyFile = {
             id: 'sf005',
             projectId: 'P005',
             contractorId: 'C001',
-            departmentId: 'DEPT_B', // Mechanical Department
+            departmentId: 'DEPT_B', 
             auditorId: 'A001',
             status: 'in-review',
             projectName: 'Omega Reactor Piping (Mechanical)',
@@ -157,31 +158,34 @@ export default function SafetyFileDetailPage() {
             auditorName: 'Jane Smith (Auditor)',
             complianceScore: 70,
             requiredDocuments: [...baseRequiredDocuments],
-            uploadedDocuments: [], // Will be populated specifically
+            uploadedDocuments: [], 
             createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6).toISOString(),
             updatedAt: new Date().toISOString(),
         };
         
         const omega_uploads: UploadedDocument[] = [];
-        // Site Safety Plan - uploaded
-        if (baseRequiredDocuments.find(d => d.id === 'rd001')) {
-            omega_uploads.push({ id: 'ud-rd001-omega', requiredDocumentId: 'rd001', fileName: 'Omega_Site_Safety_Plan.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString() });
+        
+        const rd001_base_omega = mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd001');
+        if (rd001_base_omega) {
+          omega_uploads.push({ ...rd001_base_omega, id: 'ud-rd001-omega', fileName: 'Omega_Site_Safety_Plan.pdf', status: 'uploaded', uploadedAt: new Date().toISOString(), reviewedAt: undefined, rejectionReason: undefined, expiryDate: undefined });
         }
-        // Risk Assessment - approved
-        if (baseRequiredDocuments.find(d => d.id === 'rd002')) {
-            omega_uploads.push({ id: 'ud-rd002-omega', requiredDocumentId: 'rd002', fileName: 'Omega_Risk_Assessment.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString() });
+
+        const rd002_base_omega = mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd002');
+        if (rd002_base_omega) {
+          omega_uploads.push({ ...rd002_base_omega, id: 'ud-rd002-omega', fileName: 'Omega_Risk_Assessment.pdf', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), rejectionReason: undefined, expiryDate: undefined });
         }
-        // Employee Induction - uploaded
-        if (baseRequiredDocuments.find(d => d.id === 'rd003')) {
-            omega_uploads.push({ id: 'ud003-omega', requiredDocumentId: 'rd003', fileName: 'Omega_Inductions.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString()});
+         // rd003 Employee Induction - uploaded for Omega
+        omega_uploads.push({ id: 'ud003-omega', requiredDocumentId: 'rd003', fileName: 'Omega_Inductions.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString()});
+
+        const rd004_base_omega = mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd004');
+        if (rd004_base_omega) {
+          omega_uploads.push({ ...rd004_base_omega, id: 'ud-rd004-omega', fileName: 'Omega_MedCerts.pdf', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000*60*60*24*90).toISOString() });
         }
-        // Medical Certs - approved, valid
-        if (baseRequiredDocuments.find(d => d.id === 'rd004')) {
-            omega_uploads.push({ id: 'ud004-omega', requiredDocumentId: 'rd004', fileName: 'Omega_MedCerts.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date().toISOString(), reviewedAt: new Date().toISOString(), expiryDate: new Date(Date.now() + 1000*60*60*24*90).toISOString() });
-        }
-        // Method Statement - uploaded
-        if (baseRequiredDocuments.find(d => d.id === 'rd007')) {
-            omega_uploads.push({ id: 'ud-rd007-omega', requiredDocumentId: 'rd007', fileName: 'Omega_Piping_Method_Statement.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date().toISOString() });
+        // rd005 Equipment Inspection Log - MISSING for Omega
+
+        const rd007_base_omega = mockSafetyFileAlpha.uploadedDocuments.find(d => d.requiredDocumentId === 'rd007');
+        if (rd007_base_omega) {
+           omega_uploads.push({ ...rd007_base_omega, id: 'ud-rd007-omega', fileName: 'Omega_Piping_Method_Statement.pdf', status: 'uploaded', uploadedAt: new Date().toISOString(), reviewedAt: undefined, rejectionReason: undefined, expiryDate: undefined });
         }
         fileToLoad_sf005.uploadedDocuments = omega_uploads;
         fileToLoad = fileToLoad_sf005;
@@ -190,8 +194,7 @@ export default function SafetyFileDetailPage() {
         let defaultFile = JSON.parse(JSON.stringify(mockSafetyFileAlpha));
             defaultFile.id = id;
             defaultFile.projectName = `Project ${id} (${mockSafetyFileAlpha.projectName})`;
-            defaultFile.requiredDocuments = [...baseRequiredDocuments]; // Ensure default also uses base
-            // You might want to clear or set default uploadedDocuments for unknown IDs
+            defaultFile.requiredDocuments = [...baseRequiredDocuments]; 
             defaultFile.uploadedDocuments = []; 
         fileToLoad = defaultFile;
     }
@@ -471,6 +474,9 @@ export default function SafetyFileDetailPage() {
                  }
              }} />
           )}
+          {userRole === 'auditor' && (
+             <AiAuditingBenefitsExplained />
+          )}
         </div>
 
         <div className="lg:col-span-1 space-y-8">
@@ -532,3 +538,4 @@ export default function SafetyFileDetailPage() {
     
 
     
+

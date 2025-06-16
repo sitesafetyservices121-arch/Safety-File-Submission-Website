@@ -33,7 +33,7 @@ const navItems: NavItem[] = [
   { href: '/employees', label: 'Employees', icon: Users, roles: ['contractor', 'auditor'] },
   { href: '/incident-reporting', label: 'Incident Reporting', icon: IncidentIcon, roles: ['auditor', 'contractor'] },
   { href: '/expiry-tracking', label: 'Expiry Tracking', icon: ShieldAlert, roles: ['auditor', 'contractor'] },
-  { href: '/ai-audits', label: 'AI Audits', icon: Bot, roles: ['auditor'] },
+  // { href: '/ai-audits', label: 'AI Audits', icon: Bot, roles: ['auditor'] }, // Removed as requested
 ];
 
 interface SidebarNavProps {
@@ -77,12 +77,12 @@ export function SidebarNav({ userRole }: SidebarNavProps) {
             className="justify-start"
             {...(item.href !== '#' ? { asChild: true } : {})}
           >
-            {item.href !== '#' && item.href !== '/safety-files' ? ( // Ensure Safety Files main link is clickable
+            {item.href !== '#' && item.href !== '/safety-files' ? ( 
               <Link href={item.href}>
                 <item.icon />
                 <span>{item.label}</span>
               </Link>
-            ) : ( // For parent items like "Safety Files" that act as a header for a sub-menu
+            ) : ( 
               <Link href={item.href}>
                 <item.icon />
                 <span>{item.label}</span>
