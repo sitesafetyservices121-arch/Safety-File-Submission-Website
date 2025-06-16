@@ -1,4 +1,6 @@
 
+import { z } from 'zod'; // Ensure Zod is imported
+
 export type UserRole = 'contractor' | 'auditor' | 'admin';
 
 export interface User {
@@ -105,7 +107,6 @@ export interface IncidentReport {
 }
 
 // AI Audit Output Type
-import { z } from 'zod'; // Import Zod
 import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file';
 
 export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
@@ -145,3 +146,19 @@ export interface AnalyzeIncidentTextFlowOutput {
   justification: string;
 }
 
+// Employee Training Records
+export type TrainingStatus = 'Pending' | 'Completed' | 'Expired' | 'Expiring Soon' | 'Upcoming';
+export const trainingStatuses: TrainingStatus[] = ['Pending', 'Completed', 'Expired', 'Expiring Soon', 'Upcoming'];
+
+export interface TrainingRecord {
+  id: string;
+  employeeId: string;
+  employeeName: string; // For display convenience
+  courseName: string;
+  completionDate?: string; // ISO date string
+  expiryDate?: string; // ISO date string
+  status: TrainingStatus;
+  certificateUrl?: string; // Mock, link to a placeholder or not implemented for upload
+  awardedBy?: string; // e.g., "Institution Name"
+  contractorId: string; // To scope records for contractor view, matches Employee.contractorId
+}
