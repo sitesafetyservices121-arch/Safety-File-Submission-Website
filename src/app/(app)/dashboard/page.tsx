@@ -14,7 +14,6 @@ import {
   type ChartConfig
 } from "@/components/ui/chart";
 import { Badge } from '@/components/ui/badge';
-import { GuidedTourWelcome } from '@/components/common/guided-tour-welcome';
 
 const mockDashboardData = {
   contractor: {
@@ -45,7 +44,6 @@ export default function DashboardPage() {
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [userDepartmentName, setUserDepartmentName] = useState<string | null>(null);
   const [userDepartmentId, setUserDepartmentId] = useState<string | null>(null);
-  const [showTour, setShowTour] = useState(false);
   const [dashboardTitle, setDashboardTitle] = useState("Dashboard");
 
   useEffect(() => {
@@ -63,22 +61,8 @@ export default function DashboardPage() {
       setDashboardTitle("Dashboard");
     }
 
-    if (role) {
-      const tourSeenKey = `hasSeenTour_${role}`;
-      if (!localStorage.getItem(tourSeenKey)) {
-        setShowTour(true);
-      }
-    }
   }, []);
   
-  const handleDismissTour = () => {
-    if (userRole) {
-      const tourSeenKey = `hasSeenTour_${userRole}`;
-      localStorage.setItem(tourSeenKey, 'true');
-    }
-    setShowTour(false);
-  };
-
   const data = useMemo(() => (userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor), [userRole]);
 
   const actionableFilesForDisplay = useMemo(() => {
@@ -92,9 +76,6 @@ export default function DashboardPage() {
     } else if (userRole === 'auditor') {
       files = mockDashboardData.auditor.actionableFiles;
     }
-    // If contractor but no specific department, they might see all files for their company (not implemented for C001 in this demo)
-    // or this list remains empty if no department-less files match C001.
-    // For this demo, C001 is always associated with a department.
     return files;
   }, [userRole, userDepartmentId]);
 
@@ -142,7 +123,6 @@ export default function DashboardPage() {
 
   return (
     <div>
-      {userRole && <GuidedTourWelcome isOpen={showTour} onDismiss={handleDismissTour} userRole={userRole} />}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
         <h1 className="text-3xl font-headline font-semibold tracking-tight">{dashboardTitle}</h1>
         {userRole === 'auditor' && (
