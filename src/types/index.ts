@@ -107,9 +107,7 @@ export interface IncidentReport {
 }
 
 // AI Audit Output Type
-import type { AutoAuditSafetyFileOutputSchema as ActualAutoAuditSafetyFileOutputSchema } from '@/ai/flows/auto-audit-safety-file';
-
-export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
+export const AutoAuditSafetyFileOutputSchema = z.object({
   missingDocuments: z.array(z.string()),
   errors: z.array(z.object({ documentName: z.string(), errorDescription: z.string() })),
   expiredDocuments: z.array(z.string()),
@@ -119,13 +117,11 @@ export const AutoAuditSafetyFileOutputSchemaForTypes = z.object({
     description: z.string(),
   })).optional(),
 });
-export type AutoAuditSafetyFileOutput = z.infer<typeof AutoAuditSafetyFileOutputSchemaForTypes>;
+export type AutoAuditSafetyFileOutput = z.infer<typeof AutoAuditSafetyFileOutputSchema>;
 
 
 // AI Document Summarization Output Type
-import type { SummarizeDocumentContentOutputSchema as ActualSummarizeDocumentContentOutputSchema } from '@/ai/flows/summarize-document-content-flow';
-
-export const SummarizeDocumentContentOutputSchemaForTypes = z.object({
+export const SummarizeDocumentContentOutputSchema = z.object({
   summary: z.string().describe('A concise summary of the document, highlighting key safety points, action items, or critical information.'),
   documentPurpose: z.string().describe('A single sentence describing the primary purpose of this document.'),
   keyEntities: z.array(z.object({
@@ -134,7 +130,7 @@ export const SummarizeDocumentContentOutputSchemaForTypes = z.object({
   })).describe('Key entities extracted from the document content.'),
   potentialComplianceIssues: z.array(z.string()).describe('A list of potential compliance issues, missing standard safety statements, or areas needing attention based on the document text.')
 });
-export type SummarizeDocumentContentOutput = z.infer<typeof SummarizeDocumentContentOutputSchemaForTypes>;
+export type SummarizeDocumentContentOutput = z.infer<typeof SummarizeDocumentContentOutputSchema>;
 
 // AI Incident Text Analysis Types
 export interface AnalyzeIncidentTextFlowInput {

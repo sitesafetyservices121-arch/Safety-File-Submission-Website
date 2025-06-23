@@ -17,7 +17,7 @@ const SummarizeDocumentContentInputSchema = z.object({
 });
 export type SummarizeDocumentContentInput = z.infer<typeof SummarizeDocumentContentInputSchema>;
 
-export const SummarizeDocumentContentOutputSchema = z.object({
+const SummarizeDocumentContentOutputSchema = z.object({
   summary: z.string().describe('A concise summary of the document, highlighting key safety points, action items, or critical information.'),
   documentPurpose: z.string().describe('A single sentence describing the primary purpose of this document. Example: "To outline the safety procedures for working at heights on the Alpha Site."'),
   keyEntities: z.array(z.object({

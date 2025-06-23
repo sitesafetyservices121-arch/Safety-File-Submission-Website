@@ -26,7 +26,7 @@ const AuditErrorDetailSchema = z.object({
   errorDescription: z.string().describe('A description of the error (e.g., "Status is not approved or uploaded: [actual_status]").'),
 });
 
-export const AutoAuditSafetyFileOutputSchema = z.object({
+const AutoAuditSafetyFileOutputSchema = z.object({
   missingDocuments: z.array(z.string()).describe('A list of names of missing documents.'),
   errors: z.array(AuditErrorDetailSchema).describe('A list of errors found in the documents, including the document name and error description.'),
   expiredDocuments: z.array(z.string()).describe('A list of names of expired documents.'),
