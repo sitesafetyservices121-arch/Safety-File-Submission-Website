@@ -78,12 +78,14 @@ export function LoginForm() {
   }
   
   const handleGoogleSignIn = () => {
-    // In a real app, this would trigger Firebase Google Sign-In
-    // For this prototype, it does nothing.
-    // After successful Google Sign-In, you'd typically fetch the user's profile
-    // and then potentially guide them to a role selection or assign a default role,
-    // before redirecting to the dashboard.
-    alert("Google Sign-In would be implemented here with Firebase Authentication. This prototype uses the email/password fields below for role demonstration.");
+    // In a real app, this would trigger Firebase Google Sign-In.
+    // For this prototype, we'll simulate a successful sign-in
+    // and assign the 'auditor' role by default for demonstration.
+    localStorage.setItem('userRole', 'auditor');
+    // Clear any department settings from previous contractor logins
+    localStorage.removeItem('userDepartmentId');
+    localStorage.removeItem('userDepartmentName');
+    router.push("/dashboard");
   };
 
   return (
