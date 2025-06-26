@@ -2,7 +2,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from '@/lib/utils';
 
 const mockSafetyFilesAll: SafetyFile[] = [
   { id: 'sf001', projectId: 'P001', contractorId: 'C001', departmentId: 'DEPT_A', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction (Civils)', contractorName: 'BuildWell Ltd.', complianceScore: 75 },
@@ -197,12 +198,10 @@ export default function SafetyFilesPage() {
                   </TableCell>
                   <TableCell>{new Date(file.updatedAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link href={`/safety-files/${file.id}`}>
-                        <Eye className="h-4 w-4" />
-                        <span className="sr-only">View File</span>
-                      </Link>
-                    </Button>
+                    <Link href={`/safety-files/${file.id}`} className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}>
+                      <Eye className="h-4 w-4" />
+                      <span className="sr-only">View File</span>
+                    </Link>
                   </TableCell>
                 </TableRow>
               )) : (
