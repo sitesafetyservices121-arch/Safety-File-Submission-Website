@@ -8,7 +8,6 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "2026-1-1",
   "Letter of Good Standing",
   "2026-3-30",
-  "Medical and Training",
   "ID / Passport Copy",
   "Medical fitness certificates",
   "AMSA SHERQ Induction",
@@ -28,13 +27,11 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "Breathing apparatus",
   "Plant Specific Induction",
   "Electrical Safety",
-  "Appointments made by AMSA",
   "5 (1) (k) Principal contractor",
   "5 (5) Agent (Only at Project as required according to CR 5 (5))",
   "Permit Receiver appointment",
   "Permit Receiver for Confined Spaces appointment",
   "Permit Receiver for working at a gas hazardous area appointment",
-  "Appointments made by contractor",
   "16.1 CEO",
   "16.2 Assistant to CEO",
   "8 (2)(i) Supervisor",
@@ -61,7 +58,6 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "CR 7(1)(v) Sub-contractor",
   "12(1) Temporary work designer",
   "Fall Protection Plan Developer",
-  "Communication",
   "Index list of AMSA FPS procedures [CM01]",
   "AMSASHE00084: AMSA SHE contractor requirements and expectations",
   "Contractor`s Emergency plan",
@@ -75,21 +71,19 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "Incident reports",
   "Other meetings / reports",
   "Vehicle and Driving Plan",
-  "Contractor Preparation",
   "Notification of construction work (CR Annexure 2)",
   "Application for construction work permit (CR Annexure 1)",
   "Method Statement",
   "Site establishment meeting [CM04]",
-  "Daily working file compliances",
   "Toolbox talks",
   "Daily task specific HIRA",
   "Rigging study (lift plan)",
   "Task specific observations",
   "Tools and equipment inspection registers",
   "Safety Harness Inspection Register",
-  "Evaluation",
   "30 Days Audit",
   "Less than 30 days audit"
-].filter(name => name && name.trim() !== "");
+].filter((value, index, self) => self.indexOf(value) === index && value.trim() !== ""); // Ensure unique and non-empty
 
     
+

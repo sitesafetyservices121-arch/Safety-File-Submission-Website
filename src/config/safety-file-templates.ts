@@ -33,7 +33,7 @@ export const SAFETY_FILE_TEMPLATES: SafetyFileTemplate[] = [
       "CR 8(1) Construction manager",
       "CR 8(5) Safety officer",
       "CR 9(1) Risk assessor",
-      "Fall Protection Plan Developer", // Matched
+      "Fall Protection Plan Developer",
       "Contractor`s Health and Safety Plan",
       "Notification of construction work (CR Annexure 2)",
       "Method Statement",
@@ -75,8 +75,9 @@ export const SAFETY_FILE_TEMPLATES: SafetyFileTemplate[] = [
       "Toolbox talks",
       "Daily task specific HIRA",
       "Tools and equipment inspection registers",
-      "30 Days Audit", // Assuming this means a document related to it
+      "30 Days Audit",
     ],
   },
 ];
+
 
