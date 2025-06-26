@@ -6,14 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Bell, FileCheck2, FileClock, Users, AlertTriangle, PlusCircle, PieChart as PieChartIcon, ClipboardEdit, List, Building } from "lucide-react";
 import Link from "next/link";
 import type { UserRole, SafetyFile } from '@/types';
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltipContent,
-  ChartLegend,
-  type ChartConfig
-} from "@/components/ui/chart";
 import { Badge } from '@/components/ui/badge';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const mockDashboardData = {
   contractor: {
@@ -37,7 +32,22 @@ const contractorChartConfig = {
   pending: { label: "Pending Actions", color: "hsl(var(--chart-4))" }, 
   approved: { label: "Approved Files", color: "hsl(var(--chart-2))" }, 
   expiring: { label: "Upcoming Expiries", color: "hsl(var(--chart-1))" }, 
-} satisfies ChartConfig;
+} as const;
+
+const ComplianceChart = dynamic(() => import('@/components/dashboard/compliance-chart').then(mod => mod.ComplianceChart), {
+  ssr: false,
+  loading: () => (
+    <Card className="mt-8 shadow-lg">
+      <CardHeader>
+        <Skeleton className="h-7 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </CardHeader>
+      <CardContent className="flex justify-center items-center h-[300px]">
+        <Skeleton className="h-[250px] w-[250px] rounded-full" />
+      </CardContent>
+    </Card>
+  )
+});
 
 
 export default function DashboardPage() {
@@ -274,54 +284,12 @@ export default function DashboardPage() {
         )}
       </div>
       
-      {userRole === 'contractor' && contractorChartData.length > 0 && (
-        <Card className="mt-8 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <PieChartIcon className="mr-2 h-5 w-5 text-primary" />
-              Compliance Overview {userDepartmentName ? `for ${userDepartmentName}` : ''}
-            </CardTitle>
-            <CardDescription>Visual summary of your safety file statuses.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center">
-            <ChartContainer config={contractorChartConfig} className="mx-auto aspect-square max-h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Tooltip
-                    cursor={false}
-                    content={<ChartTooltipContent hideLabel />}
-                  />
-                  <Pie
-                    data={contractorChartData}
-                    dataKey="count"
-                    nameKey="status"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={100}
-                    innerRadius={60}
-                    labelLine={false}
-                    label={({ cy, midAngle, innerRadius, outerRadius, percent, index }) => {
-                        const RADIAN = Math.PI / 180;
-                        const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-                        const x = cy + radius * Math.cos(-midAngle * RADIAN);
-                        const y = cy + radius * Math.sin(-midAngle * RADIAN);
-                        return (
-                          <text x={x} y={y} fill="white" textAnchor={x > cy ? 'start' : 'end'} dominantBaseline="central" fontSize="12px">
-                            {`${(percent * 100).toFixed(0)}%`}
-                          </text>
-                        );
-                    }}
-                  >
-                    {contractorChartData.map((entry) => (
-                      <Cell key={`cell-${entry.status}`} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                   <ChartLegend content={<ChartLegend />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
+      {userRole === 'contractor' && (
+        <ComplianceChart 
+          chartData={contractorChartData}
+          chartConfig={contractorChartConfig}
+          departmentName={userDepartmentName}
+        />
       )}
 
 
@@ -357,3 +325,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

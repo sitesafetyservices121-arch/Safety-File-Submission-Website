@@ -9,8 +9,10 @@ import { PlusCircle, Eye, Edit3, Search, AlertTriangle as PageIcon } from 'lucid
 import type { IncidentReport, UserRole, IncidentType, IncidentSeverity, IncidentStatus } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
-import { IncidentReportFormDialog } from '@/components/incident-reporting/incident-report-form-dialog'; // Will create this next
+import dynamic from 'next/dynamic';
 import { format } from 'date-fns';
+
+const IncidentReportFormDialog = dynamic(() => import('@/components/incident-reporting/incident-report-form-dialog').then(mod => mod.IncidentReportFormDialog), { ssr: false });
 
 const mockIncidentReports: IncidentReport[] = [
   { id: 'inc001', type: 'Near Miss', occurrenceDate: new Date(Date.now() - 1000*60*60*24*2).toISOString(), occurrenceTime: '10:30', location: 'Site A, Sector 5', description: 'Scaffolding almost collapsed, worker moved away just in time.', severity: 'Moderate', reportedByContractorId: 'C001', reportedByContractorName: 'BuildWell Ltd.', reportedAt: new Date(Date.now() - 1000*60*60*24*2 + 1000*60*30).toISOString(), status: 'Reported', projectId: 'P001', projectName: 'Alpha Site Construction' },
@@ -177,13 +179,17 @@ export default function IncidentReportingPage() {
           </Table>
         </CardContent>
       </Card>
-      <IncidentReportFormDialog 
-        isOpen={isFormOpen} 
-        onOpenChange={setIsFormOpen} 
-        incidentData={editingIncident}
-        onSave={handleSaveIncident}
-        userRole={userRole}
-      />
+      {isFormOpen && (
+        <IncidentReportFormDialog 
+          isOpen={isFormOpen} 
+          onOpenChange={setIsFormOpen} 
+          incidentData={editingIncident}
+          onSave={handleSaveIncident}
+          userRole={userRole}
+        />
+      )}
     </div>
   );
 }
+
+    

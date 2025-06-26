@@ -14,7 +14,7 @@ interface DocumentUploadItemProps {
   onFileUpload: (requiredDocId: string, file: File) => void;
 }
 
-export function DocumentUploadItem({ requiredDoc, uploadedDoc, onFileUpload }: DocumentUploadItemProps) {
+function _DocumentUploadItem({ requiredDoc, uploadedDoc, onFileUpload }: DocumentUploadItemProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -126,3 +126,7 @@ export function DocumentUploadItem({ requiredDoc, uploadedDoc, onFileUpload }: D
     </div>
   );
 }
+
+export const DocumentUploadItem = React.memo(_DocumentUploadItem);
+
+    

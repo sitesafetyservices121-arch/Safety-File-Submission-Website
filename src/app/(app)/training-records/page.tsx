@@ -9,8 +9,10 @@ import { PlusCircle, Edit3, Search, BookMarked, Eye, Trash2 } from 'lucide-react
 import type { TrainingRecord, TrainingStatus, UserRole, Employee } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
-import { TrainingRecordFormDialog } from '@/components/training/training-record-form-dialog';
+import dynamic from 'next/dynamic';
 import { format, parseISO } from 'date-fns';
+
+const TrainingRecordFormDialog = dynamic(() => import('@/components/training/training-record-form-dialog').then(mod => mod.TrainingRecordFormDialog), { ssr: false });
 
 // Simplified mock employees for selection in form dialog
 // In a real app, this might be fetched or passed differently
@@ -222,15 +224,19 @@ export default function TrainingRecordsPage() {
           </Table>
         </CardContent>
       </Card>
-      <TrainingRecordFormDialog 
-        isOpen={isFormOpen} 
-        onOpenChange={setIsFormOpen} 
-        recordData={editingRecord}
-        onSave={handleSaveRecord}
-        userRole={userRole}
-        userContractorId={userContractorId}
-        employees={mockEmployeesForSelection.filter(emp => userRole !== 'contractor' || emp.contractorId === userContractorId)}
-      />
+      {isFormOpen && (
+        <TrainingRecordFormDialog 
+          isOpen={isFormOpen} 
+          onOpenChange={setIsFormOpen} 
+          recordData={editingRecord}
+          onSave={handleSaveRecord}
+          userRole={userRole}
+          userContractorId={userContractorId}
+          employees={mockEmployeesForSelection.filter(emp => userRole !== 'contractor' || emp.contractorId === userContractorId)}
+        />
+      )}
     </div>
   );
 }
+
+    

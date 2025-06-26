@@ -10,7 +10,9 @@ import { PlusCircle, Edit3, Trash2, Search, UserPlus } from 'lucide-react';
 import type { Employee, UserRole } from '@/types';
 import { PageHeader } from '@/components/common/page-header';
 import { Input } from '@/components/ui/input';
-import { EmployeeFormDialog } from '@/components/employees/employee-form-dialog';
+import dynamic from 'next/dynamic';
+
+const EmployeeFormDialog = dynamic(() => import('@/components/employees/employee-form-dialog').then(mod => mod.EmployeeFormDialog), { ssr: false });
 
 const mockEmployeesRaw: Employee[] = [
   { id: 'emp001', name: 'John Doe', role: 'Site Supervisor', medicalCertificateExpiry: new Date(Date.now() + 1000*60*60*24*30).toISOString(), inductionExpiry: new Date(Date.now() + 1000*60*60*24*90).toISOString(), contractorId: 'C001' },
@@ -200,12 +202,14 @@ export default function EmployeesPage() {
           </Table>
         </CardContent>
       </Card>
-      <EmployeeFormDialog 
-        isOpen={isFormOpen} 
-        onOpenChange={setIsFormOpen} 
-        employeeData={editingEmployee}
-        onSave={handleSaveEmployee}
-      />
+      {isFormOpen && (
+        <EmployeeFormDialog 
+          isOpen={isFormOpen} 
+          onOpenChange={setIsFormOpen} 
+          employeeData={editingEmployee}
+          onSave={handleSaveEmployee}
+        />
+      )}
     </div>
   );
 }

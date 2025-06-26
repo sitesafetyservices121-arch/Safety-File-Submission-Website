@@ -6,12 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { FileText, Check, X, Download, Eye, Sparkles, RefreshCw, CalendarClock, AlertTriangle as AlertIcon, Info, ListChecks, SearchCheck } from 'lucide-react';
 import type { RequiredDocument, UploadedDocument } from '@/types';
 import type { SummarizeDocumentContentOutput } from '@/ai/flows/summarize-document-content-flow';
-import { RejectionReasonDialog } from './rejection-reason-dialog';
+import dynamic from 'next/dynamic';
 import { summarizeDocumentContent, SummarizeDocumentContentInput } from '@/ai/flows/summarize-document-content-flow';
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+
+const RejectionReasonDialog = dynamic(() => import('./rejection-reason-dialog').then(mod => mod.RejectionReasonDialog), { ssr: false });
 
 interface DocumentReviewItemProps {
   requiredDoc: RequiredDocument;
@@ -19,7 +21,7 @@ interface DocumentReviewItemProps {
   onReview: (docId: string, status: 'approved' | 'rejected', reason?: string) => void;
 }
 
-export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentReviewItemProps) {
+function _DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentReviewItemProps) {
   const [isRejectionDialogOpen, setIsRejectionDialogOpen] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiAnalysisResult, setAiAnalysisResult] = useState<SummarizeDocumentContentOutput | null>(null);
@@ -232,7 +234,10 @@ export function DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: Docum
          <p className="text-sm text-muted-foreground italic text-center py-2">No document uploaded by contractor yet.</p>
       )}
 
-      {uploadedDoc && <RejectionReasonDialog isOpen={isRejectionDialogOpen} onOpenChange={setIsRejectionDialogOpen} onSubmit={handleReject} />}
+      {isRejectionDialogOpen && uploadedDoc && <RejectionReasonDialog isOpen={isRejectionDialogOpen} onOpenChange={setIsRejectionDialogOpen} onSubmit={handleReject} />}
     </div>
   );
 }
+export const DocumentReviewItem = React.memo(_DocumentReviewItem);
+
+    
