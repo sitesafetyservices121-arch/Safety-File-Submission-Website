@@ -106,31 +106,11 @@ export interface IncidentReport {
   projectName?: string; // Optional: for display
 }
 
-// AI Audit Output Type
-export const AutoAuditSafetyFileOutputSchema = z.object({
-  missingDocuments: z.array(z.string()),
-  errors: z.array(z.object({ documentName: z.string(), errorDescription: z.string() })),
-  expiredDocuments: z.array(z.string()),
-  complianceScore: z.number().min(0).max(100).optional(),
-  suggestedActions: z.array(z.object({
-    for: z.enum(['contractor', 'auditor']),
-    description: z.string(),
-  })).optional(),
-});
-export type AutoAuditSafetyFileOutput = z.infer<typeof AutoAuditSafetyFileOutputSchema>;
+// AI types are defined and exported from their respective flow files
+// to avoid "use server" constraint violations.
+// e.g., import type { AutoAuditSafetyFileOutput } from '@/ai/flows/auto-audit-safety-file';
+// e.g., import type { SummarizeDocumentContentOutput } from '@/ai/flows/summarize-document-content-flow';
 
-
-// AI Document Summarization Output Type
-export const SummarizeDocumentContentOutputSchema = z.object({
-  summary: z.string().describe('A concise summary of the document, highlighting key safety points, action items, or critical information.'),
-  documentPurpose: z.string().describe('A single sentence describing the primary purpose of this document.'),
-  keyEntities: z.array(z.object({
-    type: z.string().describe('e.g., Date, Regulation, Person, Organization, Location, Safety Equipment'),
-    value: z.string().describe('The extracted entity text.')
-  })).describe('Key entities extracted from the document content.'),
-  potentialComplianceIssues: z.array(z.string()).describe('A list of potential compliance issues, missing standard safety statements, or areas needing attention based on the document text.')
-});
-export type SummarizeDocumentContentOutput = z.infer<typeof SummarizeDocumentContentOutputSchema>;
 
 // AI Incident Text Analysis Types
 export interface AnalyzeIncidentTextFlowInput {
