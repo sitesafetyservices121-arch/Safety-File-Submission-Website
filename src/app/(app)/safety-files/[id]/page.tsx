@@ -352,15 +352,6 @@ export default function SafetyFileDetailPage() {
     }
   }, [safetyFile]);
 
-
-  if (!userRole || !safetyFile) {
-    return <div className="flex h-full items-center justify-center"><p>Loading safety file details...</p></div>;
-  }
-
-  const getDocumentStatus = (reqDocId: string): UploadedDocument | undefined => {
-    return safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === reqDocId);
-  };
-  
   const progressStats = useMemo(() => {
     if (!safetyFile) return {
       contractorUploadProgress: 0,
@@ -402,6 +393,14 @@ export default function SafetyFileDetailPage() {
     };
   }, [safetyFile]);
 
+
+  if (!userRole || !safetyFile) {
+    return <div className="flex h-full items-center justify-center"><p>Loading safety file details...</p></div>;
+  }
+  
+  const getDocumentStatus = (reqDocId: string): UploadedDocument | undefined => {
+    return safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === reqDocId);
+  };
 
   const handleDocumentUpload = (requiredDocId: string, file: File) => {
     const newUploadedDoc: UploadedDocument = {
@@ -684,3 +683,4 @@ export default function SafetyFileDetailPage() {
 
 
     
+
