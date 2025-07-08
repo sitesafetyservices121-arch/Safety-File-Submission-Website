@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -98,13 +98,13 @@ export default function SafetyFilesPage() {
     }
   };
   
-  const filteredFiles = displayableFiles.filter(file => {
+  const filteredFiles = useMemo(() => displayableFiles.filter(file => {
     const matchesSearch = file.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           file.contractorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           (file.departmentId && file.departmentId.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = filterStatus === ALL_STATUSES || file.status === filterStatus;
     return matchesSearch && matchesStatus;
-  });
+  }), [displayableFiles, searchTerm, filterStatus]);
 
   const pageActions = (
     <>

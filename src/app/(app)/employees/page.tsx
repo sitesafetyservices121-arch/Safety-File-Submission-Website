@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -78,10 +78,10 @@ export default function EmployeesPage() {
     setEmployees(processed);
   }, []);
   
-  const filteredEmployees = employees.filter(emp => 
+  const filteredEmployees = useMemo(() => employees.filter(emp => 
     emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     emp.role.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ), [employees, searchTerm]);
 
   const handleAddEmployee = () => {
     setEditingEmployee(null);
@@ -213,5 +213,3 @@ export default function EmployeesPage() {
     </div>
   );
 }
-
-    

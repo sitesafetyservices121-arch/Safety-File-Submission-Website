@@ -1,6 +1,8 @@
+
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -10,11 +12,61 @@ import type { SafetyFile, UserRole, UploadedDocument, RequiredDocument } from '@
 import { PageHeader } from '@/components/common/page-header';
 import { DocumentUploadItem } from '@/components/safety-files/document-upload-item';
 import { DocumentReviewItem } from '@/components/safety-files/document-review-item';
-import { AiAuditSection } from '@/components/safety-files/ai-audit-section';
-import { AiAuditingBenefitsExplained } from '@/components/safety-files/ai-auditing-benefits-explained';
-import { ChatInterface } from '@/components/chat/chat-interface';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const AiAuditSection = dynamic(() => import('@/components/safety-files/ai-audit-section').then(mod => mod.AiAuditSection), {
+  ssr: false,
+  loading: () => (
+    <Card className="shadow-lg">
+      <CardHeader>
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-full" />
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-10 w-full" />
+      </CardContent>
+    </Card>
+  ),
+});
+
+const AiAuditingBenefitsExplained = dynamic(() => import('@/components/safety-files/ai-auditing-benefits-explained').then(mod => mod.AiAuditingBenefitsExplained), {
+  ssr: false,
+  loading: () => (
+    <Card className="shadow-lg">
+      <CardHeader>
+        <Skeleton className="h-7 w-64" />
+        <Skeleton className="h-4 w-full" />
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </CardContent>
+    </Card>
+  ),
+});
+
+const ChatInterface = dynamic(() => import('@/components/chat/chat-interface').then(mod => mod.ChatInterface), {
+  ssr: false,
+  loading: () => (
+     <Card className="shadow-lg">
+        <CardHeader>
+            <Skeleton className="h-6 w-32" />
+        </CardHeader>
+        <CardContent>
+            <div className="flex flex-col h-[400px] justify-between">
+                <div className="space-y-4">
+                    <Skeleton className="h-12 w-3/4" />
+                    <Skeleton className="h-12 w-3/4 self-end" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+            </div>
+        </CardContent>
+     </Card>
+  ),
+});
+
 
 // New document sections structure for showcase
 const documentSections: { [key: string]: RequiredDocument[] } = {
@@ -50,11 +102,11 @@ const documentSections: { [key: string]: RequiredDocument[] } = {
     { id: 'med_19', name: 'Electrical Safety' },
   ],
   'Appointments made by Client': [
-    { id: 'amsa_app_01', name: '5 (1) (k) Principal contractor' },
-    { id: 'amsa_app_02', name: '5 (5) Agent (Only at Project as required according to CR 5 (5))' },
-    { id: 'amsa_app_03', name: 'Permit Receiver appointment' },
-    { id: 'amsa_app_04', name: 'Permit Receiver for Confined Spaces appointment' },
-    { id: 'amsa_app_05', name: 'Permit Receiver for working at a gas hazardous area appointment' },
+    { id: 'client_app_01', name: '5 (1) (k) Principal contractor' },
+    { id: 'client_app_02', name: '5 (5) Agent (Only at Project as required according to CR 5 (5))' },
+    { id: 'client_app_03', name: 'Permit Receiver appointment' },
+    { id: 'client_app_04', name: 'Permit Receiver for Confined Spaces appointment' },
+    { id: 'client_app_05', name: 'Permit Receiver for working at a gas hazardous area appointment' },
   ],
   'Appointments made by contractor': [
     { id: 'con_app_01', name: '16.1 CEO' },
@@ -309,26 +361,46 @@ export default function SafetyFileDetailPage() {
     return safetyFile.uploadedDocuments.find(ud => ud.requiredDocumentId === reqDocId);
   };
   
-  const uploadedRequiredDocsCount = safetyFile.requiredDocuments.filter(
-    reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
-  ).length;
-  const contractorUploadProgress = safetyFile.requiredDocuments.length > 0
-    ? Math.round((uploadedRequiredDocsCount / safetyFile.requiredDocuments.length) * 100)
-    : 0;
+  const progressStats = useMemo(() => {
+    if (!safetyFile) return {
+      contractorUploadProgress: 0,
+      auditorReviewProgress: 0,
+      overallApprovalProgress: 0,
+      uploadedRequiredDocsCount: 0,
+      reviewedUploadedDocsCount: 0,
+      approvedDocsCount: 0
+    };
 
-  const reviewedUploadedDocsCount = safetyFile.uploadedDocuments.filter(
-    doc => doc.status === 'approved' || doc.status === 'rejected'
-  ).length;
-  const auditorReviewProgress = safetyFile.uploadedDocuments.length > 0
-    ? Math.round((reviewedUploadedDocsCount / safetyFile.uploadedDocuments.length) * 100)
-    : 0;
-  
-  const approvedDocsCount = safetyFile.requiredDocuments.filter(
-    reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id && upDoc.status === 'approved')
-  ).length;
-  const overallApprovalProgress = safetyFile.requiredDocuments.length > 0
-    ? Math.round((approvedDocsCount / safetyFile.requiredDocuments.length) * 100)
-    : 0;
+    const uploadedRequiredDocsCount = safetyFile.requiredDocuments.filter(
+      reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id)
+    ).length;
+    const contractorUploadProgress = safetyFile.requiredDocuments.length > 0
+      ? Math.round((uploadedRequiredDocsCount / safetyFile.requiredDocuments.length) * 100)
+      : 0;
+
+    const reviewedUploadedDocsCount = safetyFile.uploadedDocuments.filter(
+      doc => doc.status === 'approved' || doc.status === 'rejected'
+    ).length;
+    const auditorReviewProgress = safetyFile.uploadedDocuments.length > 0
+      ? Math.round((reviewedUploadedDocsCount / safetyFile.uploadedDocuments.length) * 100)
+      : 0;
+    
+    const approvedDocsCount = safetyFile.requiredDocuments.filter(
+      reqDoc => safetyFile.uploadedDocuments.some(upDoc => upDoc.requiredDocumentId === reqDoc.id && upDoc.status === 'approved')
+    ).length;
+    const overallApprovalProgress = safetyFile.requiredDocuments.length > 0
+      ? Math.round((approvedDocsCount / safetyFile.requiredDocuments.length) * 100)
+      : 0;
+    
+    return {
+      contractorUploadProgress,
+      auditorReviewProgress,
+      overallApprovalProgress,
+      uploadedRequiredDocsCount,
+      reviewedUploadedDocsCount,
+      approvedDocsCount
+    };
+  }, [safetyFile]);
 
 
   const handleDocumentUpload = (requiredDocId: string, file: File) => {
@@ -451,33 +523,33 @@ export default function SafetyFileDetailPage() {
               <div className="mt-2">
                 <h4 className="font-medium mb-1 text-sm flex items-center">
                   <UploadCloud className="mr-2 h-4 w-4 text-primary" />
-                  Contractor Upload Status: {contractorUploadProgress}%
+                  Contractor Upload Status: {progressStats.contractorUploadProgress}%
                 </h4>
-                <Progress value={contractorUploadProgress} className="h-2" aria-label={`Contractor upload progress ${contractorUploadProgress}%`} />
+                <Progress value={progressStats.contractorUploadProgress} className="h-2" aria-label={`Contractor upload progress ${progressStats.contractorUploadProgress}%`} />
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {uploadedRequiredDocsCount} of {safetyFile.requiredDocuments.length} required documents uploaded.
+                  {progressStats.uploadedRequiredDocsCount} of {safetyFile.requiredDocuments.length} required documents uploaded.
                 </p>
               </div>
 
               <div>
                 <h4 className="font-medium mb-1 text-sm flex items-center">
                   <ShieldCheck className="mr-2 h-4 w-4 text-primary" />
-                  Auditor Review Status: {auditorReviewProgress}%
+                  Auditor Review Status: {progressStats.auditorReviewProgress}%
                 </h4>
-                <Progress value={auditorReviewProgress} className="h-2" aria-label={`Auditor review progress ${auditorReviewProgress}%`} />
+                <Progress value={progressStats.auditorReviewProgress} className="h-2" aria-label={`Auditor review progress ${progressStats.auditorReviewProgress}%`} />
                  <p className="text-xs text-muted-foreground mt-0.5">
-                  {reviewedUploadedDocsCount} of {safetyFile.uploadedDocuments.length} uploaded documents reviewed.
+                  {progressStats.reviewedUploadedDocsCount} of {safetyFile.uploadedDocuments.length} uploaded documents reviewed.
                 </p>
               </div>
 
               <div>
                 <h4 className="font-medium mb-1 text-sm flex items-center">
                   <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
-                  Final Approval Status: {overallApprovalProgress}%
+                  Final Approval Status: {progressStats.overallApprovalProgress}%
                 </h4>
-                <Progress value={overallApprovalProgress} className="h-2 bg-green-500/30 [&>div]:bg-green-500" aria-label={`Final approval progress ${overallApprovalProgress}%`} />
+                <Progress value={progressStats.overallApprovalProgress} className="h-2 bg-green-500/30 [&>div]:bg-green-500" aria-label={`Final approval progress ${progressStats.overallApprovalProgress}%`} />
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {approvedDocsCount} of {safetyFile.requiredDocuments.length} required documents fully approved.
+                  {progressStats.approvedDocsCount} of {safetyFile.requiredDocuments.length} required documents fully approved.
                 </p>
               </div>
             </CardContent>

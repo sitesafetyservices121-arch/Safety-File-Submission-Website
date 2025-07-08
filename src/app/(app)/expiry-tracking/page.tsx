@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -99,11 +99,11 @@ export default function ExpiryTrackingPage() {
     setExpirableItems(processExpirableItems(role, contractorId));
   }, []);
   
-  const filteredItems = expirableItems.filter(item => 
+  const filteredItems = useMemo(() => expirableItems.filter(item => 
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.relatedTo.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.type.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ), [expirableItems, searchTerm]);
 
   const getStatusBadge = (status: ExpirableItem['status']) => {
     switch (status) {
@@ -119,12 +119,12 @@ export default function ExpiryTrackingPage() {
     return `/safety-files/${item.relatedToId}`;
   };
 
-  const summaryStats = {
+  const summaryStats = useMemo(() => ({
     total: filteredItems.length,
     expired: filteredItems.filter(item => item.status === 'expired').length,
     expiringSoon: filteredItems.filter(item => item.status === 'expiring_soon').length,
     valid: filteredItems.filter(item => item.status === 'valid').length,
-  };
+  }), [filteredItems]);
 
   return (
     <div>

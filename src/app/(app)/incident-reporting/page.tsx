@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -39,14 +39,14 @@ export default function IncidentReportingPage() {
     }
   }, []);
   
-  const filteredIncidents = incidents.filter(inc => 
+  const filteredIncidents = useMemo(() => incidents.filter(inc => 
     inc.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
     inc.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (inc.projectName && inc.projectName.toLowerCase().includes(searchTerm.toLowerCase())) ||
     inc.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
     inc.severity.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (userRole !== 'contractor' && inc.reportedByContractorName.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  ), [incidents, searchTerm, userRole]);
 
   const handleAddIncident = () => {
     setEditingIncident(null);
@@ -191,5 +191,3 @@ export default function IncidentReportingPage() {
     </div>
   );
 }
-
-    
