@@ -11,7 +11,7 @@ export function PageHeader({ title, description, actions, className }: PageHeade
   return (
     <div className={`mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
       <div>
-        <h1 className="text-3xl font-headline font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-sans font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-muted-foreground mt-1">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2 mt-4 sm:mt-0">{actions}</div>}

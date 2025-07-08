@@ -32,9 +32,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        {/* System fonts Arial/Helvetica will be used via Tailwind config, no Google Font link needed unless specifically 'Arial' from Google Fonts is required. Assuming system fonts. */}
+        {/* System fonts are now loaded via Tailwind config for better performance */}
       </head>
-      <body className="font-body antialiased min-h-screen bg-background text-foreground">
+      <body className="font-sans antialiased min-h-screen bg-background text-foreground">
         <Providers>
           {children}
           <Toaster />
@@ -43,4 +43,3 @@ export default function RootLayout({
     </html>
   );
 }
-

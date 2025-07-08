@@ -11,10 +11,9 @@ export function Logo({ className, iconSize = 32, textSize = "text-2xl" }: LogoPr
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <ShieldCheck size={iconSize} className="text-primary" />
-      <span className={`font-headline font-semibold ${textSize} text-foreground`}>
+      <span className={`font-sans font-semibold ${textSize} text-foreground`}>
         SiteSafety
       </span>
     </div>
   );
 }
-

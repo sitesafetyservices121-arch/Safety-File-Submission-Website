@@ -10,9 +10,21 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Arial', 'Helvetica', 'sans-serif'],
-        headline: ['Arial', 'Helvetica', 'sans-serif'],
-        sans: ['Arial', 'Helvetica', 'sans-serif'], // Ensure sans also uses Arial/Helvetica
+        sans: [
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'Roboto',
+          '"Helvetica Neue"',
+          'Arial',
+          '"Noto Sans"',
+          'sans-serif',
+          '"Apple Color Emoji"',
+          '"Segoe UI Emoji"',
+          '"Segoe UI Symbol"',
+          '"Noto Color Emoji"',
+        ],
         code: ['monospace'],
       },
       colors: {

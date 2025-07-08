@@ -112,7 +112,7 @@ const OhsActPage = () => {
             <CardContent className="space-y-2">
               <div className="flex w-full items-center space-x-2">
                 <Input type="search" placeholder="e.g., 'fall protection'" />
-                <Button type="submit" size="icon" variant="outline">
+                <Button type="submit" size="icon" variant="outline" disabled>
                   <Search className="h-4 w-4" />
                   <span className="sr-only">Search</span>
                 </Button>
@@ -128,18 +128,10 @@ const OhsActPage = () => {
               <CardTitle>Quick Links & Resources</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button variant="link" className="p-0 h-auto justify-start text-primary" asChild>
-                <a href="#" onClick={(e) => e.preventDefault()}>Construction Regulations, 2014 (Full Text)</a>
-              </Button>
-              <Button variant="link" className="p-0 h-auto justify-start text-primary" asChild>
-                <a href="#" onClick={(e) => e.preventDefault()}>General Safety Regulations (Full Text)</a>
-              </Button>
-              <Button variant="link" className="p-0 h-auto justify-start text-primary" asChild>
-                <a href="#" onClick={(e) => e.preventDefault()}>Department of Employment and Labour</a>
-              </Button>
-              <Button variant="link" className="p-0 h-auto justify-start text-primary" asChild>
-                <a href="#" onClick={(e) => e.preventDefault()}>Guidance Notes & Interpretations (Mock)</a>
-              </Button>
+              <Button variant="link" className="p-0 h-auto justify-start text-primary" disabled>Construction Regulations, 2014 (Full Text)</Button>
+              <Button variant="link" className="p-0 h-auto justify-start text-primary" disabled>General Safety Regulations (Full Text)</Button>
+              <Button variant="link" className="p-0 h-auto justify-start text-primary" disabled>Department of Employment and Labour</Button>
+              <Button variant="link" className="p-0 h-auto justify-start text-primary" disabled>Guidance Notes & Interpretations (Mock)</Button>
             </CardContent>
           </Card>
         </div>

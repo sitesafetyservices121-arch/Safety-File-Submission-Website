@@ -134,7 +134,7 @@ export default function DashboardPage() {
   return (
     <div>
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-        <h1 className="text-3xl font-headline font-semibold tracking-tight">{dashboardTitle}</h1>
+        <h1 className="text-3xl font-sans font-semibold tracking-tight">{dashboardTitle}</h1>
         {userRole === 'auditor' && (
           <Button asChild className="mt-4 sm:mt-0">
             <Link href="/safety-files/create">
@@ -318,12 +318,10 @@ export default function DashboardPage() {
             ))}
           </ul>
           <div className="mt-4 text-center">
-            <Button variant="link" className="text-primary">View All Notifications</Button>
+            <Button variant="link" className="text-primary" disabled>View All Notifications</Button>
           </div>
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    
