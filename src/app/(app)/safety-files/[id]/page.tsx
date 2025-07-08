@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -32,7 +31,7 @@ const documentSections: { [key: string]: RequiredDocument[] } = {
   'Medical and Training': [
     { id: 'med_01', name: 'ID / Passport Copy' },
     { id: 'med_02', name: 'Medical fitness certificates', expiryTracked: true },
-    { id: 'med_03', name: 'AMSA SHERQ Induction' },
+    { id: 'med_03', name: 'SHERQ Induction' },
     { id: 'med_04', name: 'Competency Letter' },
     { id: 'med_05', name: 'FPS Training Permit Receiver' },
     { id: 'med_06', name: 'Permit to Work Skills (Online Theory)' },
@@ -50,7 +49,7 @@ const documentSections: { [key: string]: RequiredDocument[] } = {
     { id: 'med_18', name: 'Plant Specific Induction' },
     { id: 'med_19', name: 'Electrical Safety' },
   ],
-  'Appointments made by AMSA': [
+  'Appointments made by Client': [
     { id: 'amsa_app_01', name: '5 (1) (k) Principal contractor' },
     { id: 'amsa_app_02', name: '5 (5) Agent (Only at Project as required according to CR 5 (5))' },
     { id: 'amsa_app_03', name: 'Permit Receiver appointment' },
@@ -86,14 +85,14 @@ const documentSections: { [key: string]: RequiredDocument[] } = {
     { id: 'con_app_26', name: 'Fall Protection Plan Developer' },
   ],
   'Communication & Procedures': [
-    { id: 'comm_01', name: 'Index list of AMSA FPS procedures [CM01]' },
-    { id: 'comm_02', name: 'AMSASHE00084: AMSA SHE contractor requirements and expectations' },
+    { id: 'comm_01', name: 'Index list of FPS procedures [CM01]' },
+    { id: 'comm_02', name: 'SHE contractor requirements and expectations' },
     { id: 'comm_03', name: 'Contractor`s Emergency plan' },
     { id: 'comm_04', name: 'Emergency drill/desktop evacuation reports' },
     { id: 'comm_05', name: 'Site/Business Unit and Plant specific Emergency plan' },
     { id: 'comm_06', name: 'Contractor`s Health and Safety Plan' },
     { id: 'comm_07', name: 'Safe working procedures' },
-    { id: 'comm_08', name: 'Plant area HIRA from AMSA' },
+    { id: 'comm_08', name: 'Plant area HIRA from Client' },
     { id: 'comm_09', name: 'Task HIRA and register' },
     { id: 'comm_10', name: 'Fall protection plan' },
     { id: 'comm_11', name: 'Incident reports' },

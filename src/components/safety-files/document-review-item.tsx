@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -84,7 +83,7 @@ function _DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentRev
     Purpose: This document outlines the comprehensive Site Safety Plan for the Alpha Site Construction project. 
     It includes sections on hazard identification (see Section 2), emergency response procedures (Section 5, contact John Doe at 555-1234), 
     and required Personal Protective Equipment (PPE) such as hard hats, safety goggles, and steel-toed boots. 
-    All personnel must complete the site induction (Ref: AMSA SHERQ Induction) before starting work. 
+    All personnel must complete the site induction (Ref: SHERQ Induction) before starting work. 
     This plan was last reviewed on 2023-10-15 and complies with OHS Act Section 8. 
     A key HIRA (Task HIRA and register) must be consulted for all high-risk activities. 
     Equipment, like scaffolding, must be inspected daily as per CR 16(1).

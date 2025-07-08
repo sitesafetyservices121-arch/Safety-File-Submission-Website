@@ -10,7 +10,7 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "2026-3-30",
   "ID / Passport Copy",
   "Medical fitness certificates",
-  "AMSA SHERQ Induction",
+  "SHERQ Induction",
   "Competency Letter",
   "FPS Training Permit Receiver",
   "Permit to Work Skills (Online Theory)",
@@ -58,14 +58,14 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
   "CR 7(1)(v) Sub-contractor",
   "12(1) Temporary work designer",
   "Fall Protection Plan Developer",
-  "Index list of AMSA FPS procedures [CM01]",
-  "AMSASHE00084: AMSA SHE contractor requirements and expectations",
+  "Index list of FPS procedures [CM01]",
+  "SHE contractor requirements and expectations",
   "Contractor`s Emergency plan",
   "Emergency drill/desktop evacuation reports",
   "Site/Business Unit and Plant specific Emergency plan",
   "Contractor`s Health and Safety Plan",
   "Safe working procedures",
-  "Plant area HIRA from AMSA",
+  "Plant area HIRA from Client",
   "Task HIRA and register",
   "Fall protection plan",
   "Incident reports",
@@ -86,4 +86,5 @@ export const AUDITOR_PREDEFINED_DOCUMENTS: string[] = [
 ].filter((value, index, self) => self.indexOf(value) === index && value.trim() !== ""); // Ensure unique and non-empty
 
     
+
 
