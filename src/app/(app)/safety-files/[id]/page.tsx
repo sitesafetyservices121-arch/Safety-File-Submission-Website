@@ -142,7 +142,6 @@ const mockSafetyFileAlpha: SafetyFile = {
     { id: 'ud-alpha-gen02', requiredDocumentId: 'gen_02', fileName: 'Alpha_37_2_Agreement.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() },
     { id: 'ud-alpha-comm06', requiredDocumentId: 'comm_06', fileName: 'Alpha_Safety_Plan_v1.2.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString() },
     { id: 'ud-alpha-med02', requiredDocumentId: 'med_02', fileName: 'Alpha_Med_Certs_Team.pdf', fileUrl: '#', status: 'uploaded', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 25).toISOString() },
-    { id: 'ud-alpha-med03', requiredDocumentId: 'med_03', fileName: 'Alpha_Induction_Records.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() },
     { id: 'ud-alpha-daily02', requiredDocumentId: 'daily_02', fileName: 'Alpha_Daily_HIRA_2024-07-25.pdf', fileUrl: '#', status: 'approved', uploadedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString(), reviewedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() }
   ],
   createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(), 
@@ -608,6 +607,9 @@ export default function SafetyFileDetailPage() {
 
     
 
+
+
+    
 
 
     
