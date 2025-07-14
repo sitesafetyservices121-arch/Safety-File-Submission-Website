@@ -198,7 +198,7 @@ export default function SafetyFilesPage() {
                   </TableCell>
                   <TableCell>{new Date(file.updatedAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
-                    <Link href={`/safety-files/${file.id}`} className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}>
+                    <Link href={`/safety-files/${file.id}`} className={cn(buttonVariants({ variant: "ghost", size: "icon" }))} title="View File">
                       <Eye className="h-4 w-4" />
                       <span className="sr-only">View File</span>
                     </Link>
