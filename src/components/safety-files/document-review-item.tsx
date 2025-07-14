@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -130,7 +131,7 @@ function _DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentRev
               </Badge>
             )}
           </div>
-          {/* Removed: requiredDoc.description */}
+          
         </div>
         <Badge variant={getStatusBadgeVariant(uploadedDoc?.status)} className="capitalize min-w-[100px] justify-center py-1 h-fit self-start sm:self-center">
           {documentStatusText}
@@ -238,5 +239,3 @@ function _DocumentReviewItem({ requiredDoc, uploadedDoc, onReview }: DocumentRev
   );
 }
 export const DocumentReviewItem = React.memo(_DocumentReviewItem);
-
-    

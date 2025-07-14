@@ -17,7 +17,7 @@ export function AiAuditingBenefitsExplained() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-4">
-        <div className="grid md:grid-cols-1 gap-6"> {/* Changed to 1 column for better fit in detail page */}
+        <div className="grid md:grid-cols-1 gap-6">
           <div className="flex items-start space-x-4 p-4 rounded-lg bg-card-foreground/5">
             <Zap className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
             <div>

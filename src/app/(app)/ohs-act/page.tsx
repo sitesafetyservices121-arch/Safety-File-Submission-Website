@@ -44,7 +44,7 @@ const OhsActPage = () => {
   ];
 
   return (
-    <div>
+    <div className="animate-in fade-in-50 duration-500">
       <PageHeader
         title="OHS Act & Regulations Hub"
         description="Access key information and resources related to the Occupational Health and Safety Act and its regulations."

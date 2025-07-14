@@ -138,7 +138,7 @@ export default function EmployeesPage() {
   );
 
   return (
-    <div>
+    <div className="animate-in fade-in-50 duration-500">
       <PageHeader title="Manage Employees" description="Add, view, and update employee safety compliance information." actions={pageActions} />
       
       <Card className="shadow-lg">

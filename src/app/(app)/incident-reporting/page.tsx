@@ -119,7 +119,7 @@ export default function IncidentReportingPage() {
   );
 
   return (
-    <div>
+    <div className="animate-in fade-in-50 duration-500">
       <PageHeader title="Incident Reporting" description="Report and track safety incidents, accidents, and near misses." actions={pageActions} />
       
       <Card className="shadow-lg">

@@ -89,7 +89,7 @@ export function EmployeeFormDialog({ isOpen, onOpenChange, employeeData, onSave 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{employeeData ? "Edit Employee" : "Add New Employee"}</DialogTitle>
           <DialogDescription>
@@ -97,7 +97,7 @@ export function EmployeeFormDialog({ isOpen, onOpenChange, employeeData, onSave 
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
             <FormField
               control={form.control}
               name="name"

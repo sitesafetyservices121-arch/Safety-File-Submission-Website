@@ -121,7 +121,7 @@ export default function SafetyFilesPage() {
   const selectedFilterLabel = STATUS_OPTIONS.find(opt => opt.value === filterStatus)?.label || 'Filter by Status';
 
   return (
-    <div>
+    <div className="animate-in fade-in-50 duration-500">
       <PageHeader title="Safety Files" description="Manage and review all safety files." actions={pageActions} />
       
       <Card className="shadow-lg">
