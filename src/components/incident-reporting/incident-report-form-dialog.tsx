@@ -139,8 +139,8 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
     try {
       const result = await analyzeIncidentText({ incidentText: description });
       setAiAnalysis(result);
-      form.setValue("type", result.suggestedType);
-      form.setValue("severity", result.suggestedSeverity);
+      form.setValue("type", result.suggestedType, { shouldValidate: true });
+      form.setValue("severity", result.suggestedSeverity, { shouldValidate: true });
       toast({ title: "AI Analysis Complete", description: "Suggested type and severity updated." });
     } catch (error: any) {
       console.error("AI Incident Analysis Error:", error);
@@ -255,13 +255,13 @@ export function IncidentReportFormDialog({ isOpen, onOpenChange, incidentData, o
                   {isAiAnalyzing ? 'Analyzing Incident...' : 'Analyze with AI & Suggest Classification'}
                 </Button>
                 {aiAnalysis && (
-                  <Alert variant="default" className="bg-primary/5 border-primary/20">
+                  <Alert variant="default" className="bg-primary/5 border-primary/20 animate-in fade-in-50 duration-300">
                     <Sparkles className="h-4 w-4 !text-primary" />
                     <AlertTitle className="font-semibold text-primary">AI Suggestion</AlertTitle>
                     <AlertDescription className="text-sm">
                       {aiAnalysis.justification}
                       <br />
-                      <span className="text-muted-foreground">Type: <strong className="text-foreground">{aiAnalysis.suggestedType}</strong>, Severity: <strong className="text-foreground">{aiAnalysis.suggestedSeverity}</strong> (Updated above).</span>
+                      <span className="text-muted-foreground">Type: <strong className="text-foreground">{aiAnalysis.suggestedType}</strong>, Severity: <strong className="text-foreground">{aiAnalysis.suggestedSeverity}</strong>. Form updated.</span>
                     </AlertDescription>
                   </Alert>
                 )}
