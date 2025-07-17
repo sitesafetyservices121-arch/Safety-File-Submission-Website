@@ -1,10 +1,16 @@
+
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // This component can be expanded to include React Query, Theme providers, etc.
 export function Providers({ children }: { children: React.ReactNode }) {
-  // For now, it's a simple wrapper.
-  // Later, you might add <QueryClientProvider client={queryClient}> or other contexts.
-  return <>{children}</>;
+  const [queryClient] = useState(() => new QueryClient());
+
+  return (
+    <QueryClientProvider client={queryClient}>
+        {children}
+    </QueryClientProvider>
+  );
 }
