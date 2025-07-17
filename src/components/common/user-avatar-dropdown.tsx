@@ -32,11 +32,11 @@ export function UserAvatarDropdown({ user, className }: UserAvatarDropdownProps)
   };
 
   const getInitials = (name: string) => {
-    const nameParts = name.replace(/\s*\(.*?\)\s*/g, '').split(' '); // Remove text in parentheses like (Auditor)
-    return nameParts
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase();
+    const nameParts = name.replace(/\s*\(.*?\)\s*/g, '').trim().split(' ');
+    if (nameParts.length > 1) {
+        return (nameParts[0][0] + nameParts[nameParts.length-1][0]).toUpperCase();
+    }
+    return nameParts[0].substring(0, 2).toUpperCase();
   };
 
   return (

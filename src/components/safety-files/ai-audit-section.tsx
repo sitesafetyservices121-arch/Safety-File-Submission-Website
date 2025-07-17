@@ -94,7 +94,7 @@ export function AiAuditSection({ safetyFileId, onAuditComplete }: AiAuditSection
           ) : (
             <Bot className="mr-2 h-4 w-4" />
           )}
-          Run AI Audit & Calculate Score
+          {isLoading ? 'Running Audit...' : 'Run AI Audit & Calculate Score'}
         </Button>
 
         {auditResult && (

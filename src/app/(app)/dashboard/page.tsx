@@ -86,7 +86,6 @@ export default function DashboardPage() {
 
   const actionableFilesForDisplay = useMemo(() => {
     let files: Partial<SafetyFile>[] = [];
-    // Demo contractor ID for BuildWell Ltd.
     const demoContractorId = 'C001'; 
     if (userRole === 'contractor' && userDepartmentId) {
       files = mockDashboardData.auditor.actionableFiles.filter(
@@ -341,5 +340,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
