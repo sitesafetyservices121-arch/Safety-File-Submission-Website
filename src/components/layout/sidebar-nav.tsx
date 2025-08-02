@@ -12,7 +12,8 @@ import {
   SidebarMenuSubItem, 
   SidebarMenuSubButton,
   SidebarGroup,
-  SidebarGroupLabel
+  SidebarGroupLabel,
+  SidebarGroupContent
 } from '@/components/ui/sidebar';
 import { 
   LayoutDashboard, 
