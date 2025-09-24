@@ -9,6 +9,7 @@ import type { UserRole, SafetyFile } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NewsUpdates } from '@/components/dashboard/news-updates';
 
 const mockSafetyFilesAll: Partial<SafetyFile>[] = [
   { id: 'sf001', projectId: 'P001', contractorId: 'C001', departmentId: 'DEPT_A', auditorId: 'A001', status: 'in-review', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Alpha Site Construction (Civils)', contractorName: 'BuildWell Ltd.', complianceScore: 75 },
@@ -312,36 +313,11 @@ export default function DashboardPage() {
         />
       )}
 
-
-      <Card className="mt-8 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Bell className="mr-2 h-5 w-5 text-primary" />
-            Recent Notifications
-          </CardTitle>
-          <CardDescription>Stay updated with the latest activities.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-3">
-            {[1,2,3].map(i => (
-            <li key={i} className="flex items-start space-x-3 p-4 border border-border/50 rounded-lg bg-card-foreground/10 shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex-shrink-0 pt-1">
-                {i % 2 === 0 ? <FileCheck2 className="h-5 w-5 text-green-500" /> : <FileClock className="h-5 w-5 text-yellow-500" />}
-              </div>
-              <div>
-                <p className="text-sm font-medium">
-                  { userRole === 'contractor' ? `Document XYZ.pdf for Project Alpha (Dept: ${userDepartmentName || 'General'}) ${i % 2 === 0 ? 'approved' : 'submitted'}.` : `New submission for Project Beta by Contractor Inc.` }
-                </p>
-                <p className="text-xs text-muted-foreground">2 hours ago</p>
-              </div>
-            </li>
-            ))}
-          </ul>
-          <div className="mt-4 text-center">
-            <Button variant="link" className="text-primary" disabled>View All Notifications</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="mt-8">
+        <NewsUpdates />
+      </div>
     </div>
   );
 }
+
+    
