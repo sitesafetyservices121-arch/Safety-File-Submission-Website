@@ -66,6 +66,7 @@ export default function DashboardPage() {
   const [dashboardTitle, setDashboardTitle] = useState("Dashboard");
 
   useEffect(() => {
+    // This code now runs only on the client, after hydration
     const role = localStorage.getItem('userRole') as UserRole;
     const deptName = localStorage.getItem('userDepartmentName');
     const deptId = localStorage.getItem('userDepartmentId');
@@ -85,6 +86,7 @@ export default function DashboardPage() {
   const data = useMemo(() => (userRole === 'auditor' ? mockDashboardData.auditor : mockDashboardData.contractor), [userRole]);
 
   const actionableFilesForDisplay = useMemo(() => {
+    if (!userRole) return []; // Return empty array if role is not yet determined
     let files: Partial<SafetyFile>[] = [];
     const demoContractorId = 'C001'; 
     if (userRole === 'contractor' && userDepartmentId) {
@@ -100,18 +102,21 @@ export default function DashboardPage() {
   const filesToReviewCount = useMemo(() => {
     if (userRole === 'contractor') {
       return actionableFilesForDisplay.length;
-    } else if (userRole === 'auditor') {
-      return data.filesToReview || 0;
+    } else if (userRole === 'auditor' && data) {
+      return (data as any).filesToReview || 0;
     }
     return 0;
-  }, [userRole, actionableFilesForDisplay, data.filesToReview]);
+  }, [userRole, actionableFilesForDisplay, data]);
 
 
-  const contractorChartData = useMemo(() => [
-    { status: "pending", count: data.pendingActions || 0, fill: "var(--color-pending)" },
-    { status: "approved", count: data.approvedFiles || 0, fill: "var(--color-approved)" },
-    { status: "expiring", count: data.upcomingExpiries || 0, fill: "var(--color-expiring)" },
-  ].filter(item => item.count > 0), [data]);
+  const contractorChartData = useMemo(() => {
+    if (!data) return [];
+    return [
+      { status: "pending", count: (data as any).pendingActions || 0, fill: "var(--color-pending)" },
+      { status: "approved", count: (data as any).approvedFiles || 0, fill: "var(--color-approved)" },
+      { status: "expiring", count: (data as any).upcomingExpiries || 0, fill: "var(--color-expiring)" },
+    ].filter(item => item.count > 0)
+  }, [data]);
   
   const overallSiteHealth = useMemo(() => {
     if (userRole !== 'auditor') return 0;
@@ -169,7 +174,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {/* Contractor View */}
-        {userRole === 'contractor' && (
+        {userRole === 'contractor' && data && (
           <>
              <Card className="shadow-lg hover:shadow-primary/20 transition-shadow md:col-span-2 lg:col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -212,7 +217,7 @@ export default function DashboardPage() {
                 <FileClock className="h-5 w-5 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.pendingActions}</div>
+                <div className="text-2xl font-bold">{(data as any).pendingActions}</div>
                 <p className="text-xs text-muted-foreground">Documents requiring your attention{userDepartmentName ? ` in ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
@@ -222,7 +227,7 @@ export default function DashboardPage() {
                 <FileCheck2 className="h-5 w-5 text-green-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.approvedFiles}</div>
+                <div className="text-2xl font-bold">{(data as any).approvedFiles}</div>
                 <p className="text-xs text-muted-foreground">Safety files fully compliant{userDepartmentName ? ` in ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
@@ -232,7 +237,7 @@ export default function DashboardPage() {
                 <AlertTriangle className="h-5 w-5 text-destructive" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.upcomingExpiries}</div>
+                <div className="text-2xl font-bold">{(data as any).upcomingExpiries}</div>
                 <p className="text-xs text-muted-foreground">Documents nearing expiry date{userDepartmentName ? ` for ${userDepartmentName}` : ''}</p>
               </CardContent>
             </Card>
@@ -240,7 +245,7 @@ export default function DashboardPage() {
         )}
 
         {/* Auditor View */}
-        {userRole === 'auditor' && (
+        {userRole === 'auditor' && data && (
           <>
             <Card className="shadow-lg hover:shadow-primary/20 transition-shadow">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -248,9 +253,9 @@ export default function DashboardPage() {
                 <List className="h-5 w-5 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold mb-2">{data.filesToReview}</div>
+                <div className="text-2xl font-bold mb-2">{(data as any).filesToReview}</div>
                  <ul className="space-y-1 text-sm">
-                  {data.actionableFiles.slice(0, 1).map(file => (
+                  {(data as any).actionableFiles.slice(0, 1).map((file: Partial<SafetyFile>) => (
                     <li key={file.id} className="p-1 rounded-md">
                         <div className="font-medium text-foreground transition-colors">{file.projectName || 'Unnamed Project'}</div>
                         <Badge variant={getFileStatusBadgeVariant(file.status)} className="capitalize text-xs px-1.5 py-0.5 h-auto mt-1">
@@ -281,7 +286,7 @@ export default function DashboardPage() {
                 <AlertTriangle className="h-5 w-5 text-destructive" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.overdueFiles}</div>
+                <div className="text-2xl font-bold">{(data as any).overdueFiles}</div>
                 <p className="text-xs text-muted-foreground">Files past their review deadline</p>
               </CardContent>
             </Card>
@@ -291,7 +296,7 @@ export default function DashboardPage() {
                 <Users className="h-5 w-5 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{data.totalContractors}</div>
+                <div className="text-2xl font-bold">{(data as any).totalContractors}</div>
                 <p className="text-xs text-muted-foreground">Contractors under your management</p>
               </CardContent>
             </Card>

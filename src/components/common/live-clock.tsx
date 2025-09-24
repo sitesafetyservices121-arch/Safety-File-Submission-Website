@@ -17,12 +17,14 @@ export function LiveClock() {
     return () => {
       clearInterval(timerId);
     };
-  }, []);
+  }, []); // Empty dependency array ensures this runs once on mount
 
   if (!currentTime) {
+    // Render a placeholder on the server and during initial client render
     return <div className="hidden sm:block h-5 w-48 bg-muted/50 rounded-md animate-pulse"></div>;
   }
 
+  // Render the actual clock only on the client after mount
   return (
     <div className="hidden sm:flex items-center text-sm text-muted-foreground transition-opacity duration-500">
       <span>{format(currentTime, 'eeee, d MMMM yyyy, HH:mm:ss')}</span>
