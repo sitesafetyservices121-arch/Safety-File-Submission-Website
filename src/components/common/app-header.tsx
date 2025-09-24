@@ -7,6 +7,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { LiveClock } from '@/components/common/live-clock';
 import { ThemeToggle } from '@/components/common/theme-toggle';
+import { cn } from '@/lib/utils';
 
 // Basic breadcrumb generation from pathname
 function generateBreadcrumbs(pathname: string) {
@@ -18,7 +19,7 @@ function generateBreadcrumbs(pathname: string) {
     // For this app, we know safety-files/[id] is the main dynamic route
     let name = segment;
     if (pathSegments[index - 1] === 'safety-files' && segment.startsWith('sf')) {
-       // In a real app, you'd fetch the file name by its ID. Here we'll just show 'Details'.
+       // In a real app, you'd fetch the file name by its ID. Here we'll just show 'File Details'.
        name = 'File Details';
     } else {
        // Capitalize and replace hyphens
