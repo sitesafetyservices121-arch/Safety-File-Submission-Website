@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import FOG from 'vanta/dist/vanta.fog.min';
+import DOTS from 'vanta/dist/vanta.dots.min';
 import * as THREE from 'three';
 
 const VantaBackground = ({ children }: { children: React.ReactNode }) => {
@@ -10,7 +10,7 @@ const VantaBackground = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (!vantaEffect && vantaRef.current) {
-      setVantaEffect(FOG({
+      setVantaEffect(DOTS({
         el: vantaRef.current,
         THREE: THREE,
         mouseControls: true,
@@ -18,13 +18,13 @@ const VantaBackground = ({ children }: { children: React.ReactNode }) => {
         gyroControls: false,
         minHeight: 200.00,
         minWidth: 200.00,
-        highlightColor: 0x4d6cff,
-        midtoneColor: 0x2c4eb3,
-        lowlightColor: 0x1a0072,
-        baseColor: 0x0,
-        blurFactor: 0.30,
-        speed: 1.00,
-        zoom: 0.60
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0xac6221,
+        color2: 0x4d33d1,
+        size: 6.70,
+        spacing: 40.00,
+        showLines: false
       }));
     }
 
