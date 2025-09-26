@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // This is the correct location for allowedDevOrigins
+  allowedDevOrigins: [
+    "https://6000-firebase-e-safety-file-1758725846109.cluster-6vyo4gb53jczovun3dxslzjahs.cloudworkstations.dev",
+  ],
   // This rule is added to prevent Next.js from trying to optimize a potentially invalid favicon.ico file,
   // which was causing the build to fail. By disabling the default optimization for this specific file path,
   // the build can proceed without errors. The browser will still attempt to load the favicon directly.
@@ -32,9 +36,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@/components/ui', 'lucide-react'],
     // Disabling default icon generation helps prevent build errors from invalid favicon files.
     // The browser will fall back to requesting the /favicon.ico file directly.
-    allowedDevOrigins: [
-      "https://6000-firebase-e-safety-file-1758725846109.cluster-6vyo4gb53jczovun3dxslzjahs.cloudworkstations.dev",
-    ],
+    
   },
 };
 
