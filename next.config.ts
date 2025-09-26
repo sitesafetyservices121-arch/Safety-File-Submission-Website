@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -25,7 +26,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@/components/ui', 'lucide-react'],
     // Disabling default icon generation helps prevent build errors from invalid favicon files.
     // The browser will fall back to requesting the /favicon.ico file directly.
-    missingSuspenseWithCSRBailout: false,
+    
   },
 };
 
