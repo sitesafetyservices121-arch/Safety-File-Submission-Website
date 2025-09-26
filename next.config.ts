@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'iili.io',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
   // This rule is added to prevent Next.js from trying to optimize a potentially invalid favicon.ico file,

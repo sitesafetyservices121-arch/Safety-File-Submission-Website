@@ -1,5 +1,6 @@
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { JSX, SVGProps } from 'react';
 
 export default function LandingPage() {
@@ -17,14 +18,22 @@ export default function LandingPage() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-primary text-primary-foreground">
-          <div className="container px-4 md:px-6">
+        <section className="relative w-full py-12 md:py-24 lg:py-32 xl:py-48 text-white">
+          <Image
+            src="https://iili.io/KudjF6u.jpg"
+            alt="Safety compliance background"
+            fill
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative container px-4 md:px-6">
             <div className="flex flex-col items-center space-y-4 text-center">
               <div className="space-y-2">
                 <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
                   Streamline Your Safety Compliance
                 </h1>
-                <p className="mx-auto max-w-[700px] text-lg md:text-xl">
+                <p className="mx-auto max-w-[700px] text-lg md:text-xl text-gray-200">
                   Our eSafety platform provides a comprehensive suite of tools to manage your workplace safety, from
                   employee training to incident reporting.
                 </p>
@@ -32,7 +41,7 @@ export default function LandingPage() {
               <div className="space-x-4">
                 <Link
                   href="/login"
-                  className="inline-flex h-10 items-center justify-center rounded-md bg-secondary px-8 text-sm font-medium text-secondary-foreground shadow transition-colors hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                   prefetch={false}
                 >
                   Get Started
@@ -208,3 +217,4 @@ function CheckCircleIcon(props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement
       </svg>
     );
   }
+

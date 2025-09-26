@@ -28,11 +28,7 @@ const mockSafetyFilesAll: SafetyFile[] = [
   { id: 'sf004', projectId: 'P004', contractorId: 'C003', auditorId: 'A002', status: 'pending', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Delta Site Prep', contractorName: 'QuickStart Construction', complianceScore: 10 },
   { id: 'sf005', projectId: 'P005', contractorId: 'C001', departmentId: 'DEPT_B', auditorId: 'A001', status: 'in-review', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Omega Reactor Piping (Mechanical)', contractorName: 'BuildWell Ltd.', complianceScore: 60 },
   { id: 'sf006', projectId: 'P006', contractorId: 'C001', departmentId: 'DEPT_B', auditorId: 'A001', status: 'approved', requiredDocuments: [], uploadedDocuments: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), projectName: 'Sigma Valve Replacement (Mechanical)', contractorName: 'BuildWell Ltd.', complianceScore: 92 },
-].map(sf => ({
-  ...sf,
-  projectName: sf.projectName || `Project ${sf.projectId}`,
-  contractorName: sf.contractorName || `Contractor ${sf.contractorId}`,
-}));
+];
 
 const ALL_STATUSES = 'all';
 const STATUS_OPTIONS: { value: SafetyFile['status'] | typeof ALL_STATUSES; label: string }[] = [

@@ -110,6 +110,7 @@ export function TrainingRecordFormDialog({
       id: recordData?.id,
       completionDate: values.completionDate?.toISOString(),
       expiryDate: values.expiryDate?.toISOString(),
+      contractorId: userContractorId,
     };
     onSave(dataToSave);
   }
