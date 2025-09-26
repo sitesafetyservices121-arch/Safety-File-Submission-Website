@@ -1,3 +1,6 @@
+
+"use client";
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { JSX, SVGProps } from 'react';
@@ -223,3 +226,5 @@ function CheckCircleIcon(props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement
       </svg>
     );
   }
+
+    
