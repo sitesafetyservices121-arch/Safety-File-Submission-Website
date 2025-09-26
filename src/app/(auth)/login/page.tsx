@@ -1,6 +1,6 @@
 
 import { LoginForm } from '@/components/auth/login-form';
-import { Logo } from '@/components/common/logo';
+import Logo from '@/components/common/logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Info } from 'lucide-react';

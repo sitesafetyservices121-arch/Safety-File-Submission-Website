@@ -29,9 +29,9 @@ const mockDashboardData = {
   auditor: {
     filesToReview: 2, 
     actionableFiles: [
-      { id: 'sf001', name: 'Alpha Site Construction (Civils)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Alpha Site Construction (Civils)', departmentId: 'DEPT_A', contractorId: 'C001' },
-      { id: 'sf003', name: 'Gamma Pipeline Inspection (Civils)', status: 'requires-action', contractorName: 'BuildWell Ltd.', projectName: 'Gamma Pipeline Inspection (Civils)', departmentId: 'DEPT_A', contractorId: 'C001' },
-      { id: 'sf005', name: 'Omega Reactor Piping (Mechanical)', status: 'in-review', contractorName: 'BuildWell Ltd.', projectName: 'Omega Reactor Piping (Mechanical)', departmentId: 'DEPT_B', contractorId: 'C001' },
+      { id: 'sf001', projectName: 'Alpha Site Construction (Civils)', status: 'in-review', contractorName: 'BuildWell Ltd.', departmentId: 'DEPT_A', contractorId: 'C001' },
+      { id: 'sf003', projectName: 'Gamma Pipeline Inspection (Civils)', status: 'requires-action', contractorName: 'BuildWell Ltd.', departmentId: 'DEPT_A', contractorId: 'C001' },
+      { id: 'sf005', projectName: 'Omega Reactor Piping (Mechanical)', status: 'in-review', contractorName: 'BuildWell Ltd.', departmentId: 'DEPT_B', contractorId: 'C001' },
     ] as Partial<SafetyFile>[],
     overdueFiles: 1,
     totalContractors: 15,

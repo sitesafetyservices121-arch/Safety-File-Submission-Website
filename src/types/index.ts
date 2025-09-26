@@ -127,7 +127,7 @@ export type TrainingStatus = 'Pending' | 'Completed' | 'Expired' | 'Expiring Soo
 export const trainingStatuses: TrainingStatus[] = ['Pending', 'Completed', 'Expired', 'Expiring Soon', 'Upcoming'];
 
 export interface TrainingRecord {
-  id: string;
+  id?: string;
   employeeId: string;
   employeeName: string; // For display convenience
   courseName: string;

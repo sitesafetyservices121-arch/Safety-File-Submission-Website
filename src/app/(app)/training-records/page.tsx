@@ -201,7 +201,7 @@ export default function TrainingRecordsPage() {
                           <Button variant="ghost" size="icon" onClick={() => handleEditRecord(rec)} title="Edit Record">
                             <Edit3 className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRecord(rec.id)} title="Delete Record">
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => rec.id && handleDeleteRecord(rec.id)} title="Delete Record">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </>

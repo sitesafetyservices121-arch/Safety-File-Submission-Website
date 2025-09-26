@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppHeader } from '@/components/common/app-header';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
-import { Logo } from '@/components/common/logo';
+import Logo from '@/components/common/logo';
 import type { UserRole, User } from '@/types';
 import { UserAvatarDropdown } from '@/components/common/user-avatar-dropdown';
 

@@ -105,9 +105,14 @@ export function TrainingRecordFormDialog({
   }, [recordData, form, isOpen]);
 
   function onSubmit(values: TrainingRecordFormValues) {
-    const dataToSave = {
-      ...values,
+    if (!userContractorId) {
+      // Handle the case where contractorId is null, maybe show an error
+      console.error("No contractor ID available to save the record.");
+      return;
+    }
+    const dataToSave: Omit<TrainingRecord, 'status' | 'employeeName'> & {id?: string, employeeId: string} = {
       id: recordData?.id,
+      ...values,
       completionDate: values.completionDate?.toISOString(),
       expiryDate: values.expiryDate?.toISOString(),
       contractorId: userContractorId,
