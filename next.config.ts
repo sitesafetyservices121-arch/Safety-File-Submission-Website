@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    disableStaticImages: true,
     remotePatterns: [
       {
         protocol: 'https',
