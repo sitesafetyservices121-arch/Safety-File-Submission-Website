@@ -37,20 +37,18 @@ const trainingRecordSchema = z.object({
   completionDate: z.date().optional(),
   expiryDate: z.date().optional(),
   awardedBy: z.string().optional(),
-  // certificateUrl: z.string().url().optional(), // Future: for file uploads
 }).refine(data => {
     if (data.expiryDate && !data.completionDate) {
-        return false; // Expiry date cannot exist without completion date
+        return false;
     }
     if (data.expiryDate && data.completionDate && data.expiryDate < data.completionDate) {
-        return false; // Expiry date cannot be before completion date
+        return false;
     }
     return true;
 }, {
     message: "Expiry date must be after completion date. Completion date is required if expiry is set.",
-    path: ["expiryDate"], // Path to highlight on error
+    path: ["expiryDate"],
 });
-
 
 type TrainingRecordFormValues = z.infer<typeof trainingRecordSchema>;
 
@@ -58,10 +56,10 @@ interface TrainingRecordFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   recordData?: TrainingRecord | null;
-  onSave: (data: Omit<TrainingRecord, 'status' | 'employeeName'> & {id?: string, employeeId: string}) => void;
+  onSave: (data: Omit<TrainingRecord, 'id' | 'status' | 'employeeName'> & { id?: string }) => void;
   userRole: UserRole | null;
-  userContractorId: string | null; // For scoping employee list
-  employees: Employee[]; // List of employees to select from
+  userContractorId: string | null;
+  employees: Employee[];
 }
 
 export function TrainingRecordFormDialog({ 
@@ -85,7 +83,7 @@ export function TrainingRecordFormDialog({
   });
 
   useEffect(() => {
-    if (recordData) {
+    if (isOpen && recordData) {
       form.reset({
         employeeId: recordData.employeeId,
         courseName: recordData.courseName,
@@ -93,7 +91,7 @@ export function TrainingRecordFormDialog({
         expiryDate: recordData.expiryDate ? parseISO(recordData.expiryDate) : undefined,
         awardedBy: recordData.awardedBy || "",
       });
-    } else {
+    } else if (isOpen) {
       form.reset({
         employeeId: "",
         courseName: "",
@@ -106,21 +104,22 @@ export function TrainingRecordFormDialog({
 
   function onSubmit(values: TrainingRecordFormValues) {
     if (!userContractorId) {
-      // Handle the case where contractorId is null, maybe show an error
-      console.error("No contractor ID available to save the record.");
+      console.error("Cannot save training record without a contractor ID.");
+      // Optionally, show a toast notification to the user
       return;
     }
-    const dataToSave: Omit<TrainingRecord, 'status' | 'employeeName'> & {id?: string, employeeId: string} = {
-      id: recordData?.id,
+
+    const dataToSave = {
       ...values,
+      id: recordData?.id,
+      contractorId: userContractorId,
       completionDate: values.completionDate?.toISOString(),
       expiryDate: values.expiryDate?.toISOString(),
-      contractorId: userContractorId,
     };
     onSave(dataToSave);
   }
   
-  const isReadOnly = userRole === 'auditor'; // Auditors can only view
+  const isReadOnly = userRole === 'auditor';
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -239,18 +238,6 @@ export function TrainingRecordFormDialog({
                 )}
               />
             </div>
-             {/* Future: Certificate Upload 
-             <FormField
-              control={form.control}
-              name="certificateUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Certificate (Optional)</FormLabel>
-                  <FormControl><Input type="file" accept=".pdf,.jpg,.png" readOnly={isReadOnly} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            /> */}
             <DialogFooter className="pt-4">
               <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
               {!isReadOnly && <Button type="submit">{recordData ? "Save Changes" : "Add Record"}</Button>}
