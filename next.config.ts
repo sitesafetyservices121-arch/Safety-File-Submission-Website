@@ -32,7 +32,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['@/components/ui', 'lucide-react'],
     // Disabling default icon generation helps prevent build errors from invalid favicon files.
     // The browser will fall back to requesting the /favicon.ico file directly.
-    
+    allowedDevOrigins: [
+      "https://6000-firebase-e-safety-file-1758725846109.cluster-6vyo4gb53jczovun3dxslzjahs.cloudworkstations.dev",
+    ],
   },
 };
 
